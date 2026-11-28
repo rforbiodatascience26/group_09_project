@@ -70,7 +70,6 @@ gene_fc_per_gene <- data_aug |>
 # how many genes were expressed differently with significance
 # Mean is log2FC = 0, no change in expression
 genes_stats <- gene_fc_per_gene |>
-  filter(ENTREZ_ID < 5000) |> 
   group_by(tissue, 
            timepoint,
            ENTREZ_ID) |>
@@ -83,9 +82,9 @@ genes_stats <- gene_fc_per_gene |>
   mutate(q_value = p.adjust(p.value, method = "BH"),
          is_sig = q_value < 0.05) |>
   ungroup() |>
-  dplyr::select(tissue, timepoint, mean_log2fc = estimate, p.value, q_value, is_sig)
+  dplyr::select(tissue, timepoint, mean_log2fc = estimate, p.value, q_value, is_sig, ENTREZ_ID)
 
-
+# FROM AI
 genes_stats <- gene_fc_per_gene |>
   filter(ENTREZ_ID < 10000) |>
   group_by(tissue, timepoint, ENTREZ_ID) |>
@@ -106,6 +105,58 @@ genes_stats <- gene_fc_per_gene |>
 ```
 
 ```{r}
+# versuch 1000 von claude
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(broom)
+
+# Expression at baseline (keep all replicates)
+baseline <- data_aug |>
+  filter(timepoint == 0) |>
+  select(tissue, ENTREZ_ID, expr_0h = expression)
+
+# Expression at later timepoints (keep all replicates)
+fasting <- data_aug |>
+  filter(timepoint > 0) |>
+  select(tissue, timepoint, ENTREZ_ID, expr_t = expression)
+
+# Nest replicate values per gene / tissue / timepoint
+gene_stats_claude <- fasting |>
+  group_by(tissue, timepoint, ENTREZ_ID) |>
+  summarise(expr_t = list(expr_t), .groups = "drop") |>
+  inner_join(
+    baseline |>
+      group_by(tissue, ENTREZ_ID) |>
+      summarise(expr_0h = list(expr_0h), .groups = "drop"),
+    by = c("tissue", "ENTREZ_ID")
+  ) |>
+  mutate(
+    # only test when both groups have >= 2 non-NA values
+    n_t  = map_int(expr_t,  ~ sum(!is.na(.x))),
+    n_0h = map_int(expr_0h, ~ sum(!is.na(.x)))
+  ) |>
+  filter(n_t >= 2, n_0h >= 2) |>
+  mutate(
+    log2fc = map2_dbl(expr_t, expr_0h, ~ mean(.x, na.rm = TRUE) - mean(.y, na.rm = TRUE)),
+    p.value = map2_dbl(expr_t, expr_0h, ~ tryCatch(
+      t.test(.x, .y)$p.value,
+      error = function(e) NA_real_   # e.g. zero variance in both groups
+    ))
+  ) |>
+  filter(!is.na(p.value)) |>
+  group_by(tissue, timepoint) |>
+  mutate(
+    q_value = p.adjust(p.value, method = "BH"),
+    is_sig  = q_value < 0.05
+  ) |>
+  ungroup() |>
+  select(tissue, timepoint, ENTREZ_ID, log2fc, p.value, q_value, is_sig)
+
+
+```
+
+```{r}
 # TEMP SOLUTION: make random significance
 expression_stats_random <- data_aug |> 
   mutate(is_sig = sample(c(TRUE, FALSE), 
@@ -119,6 +170,53 @@ expression_stats_random <- data_aug |>
 # histogramm
 genes_stats |> 
   filter(is_sig == TRUE) |> 
+  ggplot(mapping = aes(x = timepoint,
+                       fill = tissue,
+                       group = tissue)) +
+  geom_histogram(binwidth = 6,
+                 position = "dodge",
+                 colour = "black",
+                 linewidth = 0.2) +
+  scale_fill_manual(
+    values = c(
+      brain = "red2", 
+      intestine = "gold2",
+      kidney = "darkolivegreen4",
+      liver = "deepskyblue2",
+      muscle = "darkorchid2")) +
+  scale_x_continuous(breaks = c(0, 12, 24, 48, 72)) +
+  theme_minimal() +
+  labs(
+    title = "Expression of genes with time",
+    subtitle = "Genes with significantly different expression compared to t=0 (t-test, p > 0.05)",
+    x = "timepoints [h]",
+    y = "number of differentially expressed genes")
+```
+
+```{r}
+genes_stats |> 
+  filter(tissue == "brain") |> 
+  ggplot(mapping = aes(x = timepoint,
+                       fill = is_sig)) +
+  geom_histogram(position = "dodge")
+
+gene_fc_per_gene |> 
+  filter(tissue == "kidney") |> 
+  ggplot(mapping = aes(x = timepoint,
+                       y = abs(log2fc))) +
+  geom_point()
+
+
+gene_fc_per_gene |>
+  group_by(tissue, timepoint) |>
+  summarise(
+    mean_abs_log2fc = mean(abs(log2fc), na.rm = TRUE),
+    .groups = "drop"
+  )
+
+
+gene_fc_per_gene |> 
+  filter(abs(log2fc) > 0.5) |> 
   ggplot(mapping = aes(x = timepoint,
                        fill = tissue,
                        group = tissue)) +
@@ -184,6 +282,8 @@ expression_stats_heat |>
 expression_stats_heat |> 
   filter(ENTREZ_ID == "11303")
 ```
+
+## UNUSED
 
 ```{r}
 #| label: wip
