@@ -10,6 +10,7 @@ editor: visual
 #| label: libraries
 #| message: FALSE
 
+#install packages and load libraries
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")}
 
@@ -24,22 +25,31 @@ library(tidyverse)
 #| label: AccessData
 #| echo: FALSE
 
-options(timeout = 600)
-
-#Retrieves the MicroArray Device information data from NCBI GEO 
-GPL11012 <- getGEO("GPL11012")
+#Retrieve the MicroArray Device information data from NCBI GEO 
 GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
 
-#Extracts tabular data (microarray annotation table)
+#make folder data and _raw 
 dir.create("../data/_raw", recursive = TRUE)
-metadata <- Biobase::pData(GSE24504_raw)
-write_delim(metadata, 
-          file = "../data/_raw/metadata.tsv")
 
-annotation <- Biobase::fData(GSE24504_raw)
-write_delim(annotation, 
-          file = "../data/_raw/annotation.tsv")
 
+#Extract data from raw file
+dat_metadata <- Biobase::pData(GSE24504_raw)
+write_delim(dat_metadata, file = "../data/dat_metadata.tsv")
+
+dat_annotation <- Biobase::fData(GSE24504_raw)
+write_delim(dat_annotation, file = "../data/dat_annotation.tsv")
+
+dat_expression <- Biobase::exprs(GSE24504_raw) |> 
+  as.data.frame(dat_expression)
+write_delim(dat_expression, file = "../data/dat_expression")
+```
+
+```{r}
+#| label: AccessData microarray
+#| echo: FALSE
+
+#make timeout longer
+options(timeout = 600)
 #Download the supplementary raw microarray data files to process (tar file)
 download.file(
   url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE24nnn/GSE24504/suppl/GSE24504_RAW.tar",
@@ -51,5 +61,4 @@ untar(
   tarfile = "../data/_raw/GSE24504_RAW.tar",
   exdir = "../data/_raw/GSE24504_RAW"
 )
-
 ```
