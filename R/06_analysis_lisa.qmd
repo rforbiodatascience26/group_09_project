@@ -22,10 +22,11 @@ library("msigdbr")
 #| label: analysis expression over time
 
 # import data from data folder
-data_aug <- read_table("../data/data_aug")
+data_aug <- read_table("../data/data_aug.rds")
+
 
 # Compute baseline expression per tissue and gene 
-baseline_0h_per_gene <- data_aug |>
+baseline_0h_per_gene <- dat_avg |>
   filter(timepoint == 0) |>
   group_by(tissue, 
            ENTREZ_ID) |>
@@ -33,7 +34,7 @@ baseline_0h_per_gene <- data_aug |>
             .groups = "drop")
 
 # Fasting subratction
-gene_fc_per_gene <- data_aug |>
+gene_fc_per_gene <- dat_avg |>
   filter(timepoint > 0) |>
   group_by(tissue, 
            timepoint, 
