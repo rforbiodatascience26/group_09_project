@@ -5,52 +5,90 @@ format:
   revealjs:
     theme: moon
     transition: fade
+    logo: "Resources/rat-dance.gif"
 editor: visual
 ---
 
 ## Interorgan Coordination of the Murine Adaptive Response to Fasting
 
-:::: {.columns}
+::::::::: columns
 ::: {.column width="42%"}
 [Starvation triggers a complex adaptive response across organs, yet multi-organ profiles of expression and metabolic adaptation remained limited *(Hakvoort et al., 2011)*.]{style="font-size: 0.72em; line-height: 1.3; display: block; margin-top: 1.2em;"}
 :::
 
-::: {.column width="58%"}
+::::::: {.column width="58%"}
 ![](Resources/NCBIGEO.png){fig-align="center" width="80%"}
 
-::: {style="background-color: #0086b3; color: #ffffff; border-radius: 16px; padding: 0.40em 0.95em; font-size: 0.54em; line-height: 1.2;"}
+:::::: {style="background-color: #0086b3; color: #ffffff; border-radius: 16px; padding: 0.40em 0.95em; font-size: 0.54em; line-height: 1.2;"}
 **Series GSE24504**
 
 The dataset contains the gene expression profile of:
 
-:::: {.columns}
+::::: columns
 ::: {.column width="58%"}
-* brain
-* small intestine
-* kidney
-* liver
-* skeletal muscle
+-   brain
+-   small intestine
+-   kidney
+-   liver
+-   skeletal muscle
 :::
 
 ::: {.column width="42%"}
-* 0h
-* 12h
-* 24h
-* 48h
-* 72h
+-   0h
+-   12h
+-   24h
+-   48h
+-   72h
 :::
-::::
+:::::
+::::::
+:::::::
+:::::::::
+
+## Database
+
+::::: columns
+::: {.column width="35%"}
+-   [<u>GSE24504_RAW.tar</u>]{style="font-size: 0.72em; line-height: 1.3; display: block; margin-top: 1.2em;"}
+
+[**Geoquery\
+Tidyverse**]{style="font-size: 0.72em; line-height: 1.35; display: block; margin-top: 1.8em; text-align: center;"}
+
+![](Resources/FileNames.png){fig-align="center" width="100%" style="margin-top: 0.5em;"}
 :::
+
+::: {.column width="65%"}
+```{r}
+#| label: AccessData
+#| echo: true
+#| eval: false
+#| code-line-numbers: "1-27|7-10|10-13|14-16"
+
+#Retrieve the MicroArray Device information data from NCBI GEO 
+GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
+
+#make folder data and _raw 
+dir.create("../data/_raw", recursive = TRUE)
+
+#Extract data from raw file
+dat_metadata <- Biobase::pData(GSE24504_raw)
+write_tsv(dat_metadata, file = "../data/dat_metadata.tsv")
+
+dat_annotation <- Biobase::fData(GSE24504_raw)
+write_tsv(dat_annotation, file = "../data/dat_annotation.tsv")
+
+dat_expression <- Biobase::exprs(GSE24504_raw) |> 
+  as.data.frame()
+write_tsv(dat_expression, file = "../data/dat_expression.tsv")
+```
 :::
-::::
+:::::
 
-## Materials and methods: Materials
+## Methods: Tidying of data workflow
 
-Description of where we got the dataset
+<!-- Change to the final version of the diagram -->
 
-## Materials and methods: Methods 1
-
-Explanation of the data tidying and analysis
+![](Resources/Diagram_v1.png){fig-align="center" width="60%" style="border: 2px solid #557ac9; border-radius: 100px;"}
 
 ## Materials and methods: Methods 2
 
@@ -67,3 +105,23 @@ Summary of the important things found
 ## Conclusion
 
 Brief conclusion, detailing what was found from the dataset and our knowledge of R
+
+```{=html}
+
+<style>
+.reveal pre code {
+  font-size: 0.58em !important;
+  line-height: 1.25 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+</style>
+
+<style>
+.reveal .slide-logo {
+  max-height: 100px !important;
+  height: auto !important;
+  width: auto !important;
+}
+</style>
+```
