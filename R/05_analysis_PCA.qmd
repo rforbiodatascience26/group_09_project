@@ -18,7 +18,7 @@ options(bitmapType = "cairo")
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
 
-dat_avg <- readRDS("../data/dat_aug.rds")
+dat_avg <- readRDS("../data/03_dat_aug.rds")
 ```
 
 ## Wrangling

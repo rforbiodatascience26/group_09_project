@@ -17,7 +17,7 @@ library("broom")
 library("msigdbr")
 
 # Read table from data and adjust column types
-dat_aug <- readRDS("../data/dat_aug.rds") |>
+dat_aug <- readRDS("../data/03_dat_aug.rds") |>
   as_tibble() |>
   mutate(
     ENTREZ_ID = as.character(ENTREZ_ID),

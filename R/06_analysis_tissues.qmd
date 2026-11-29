@@ -13,7 +13,7 @@ library("tidyverse")
 library("broom")
 
 # import data from data folder
-dat_aug <- readRDS("../data/dat_aug.rds")
+dat_aug <- readRDS("../data/03_dat_aug.rds")
 ```
 
 ## Analysis over time
@@ -66,78 +66,6 @@ genes_stats <- gene_fc_per_gene |>
 
 # histogramm
 genes_stats |> 
-  filter(is_sig == TRUE) |> 
-  ggplot(mapping = aes(x = timepoint,
-                       fill = tissue,
-                       group = tissue)) +
-  geom_histogram(binwidth = 6,
-                 position = "dodge",
-                 colour = "black",
-                 linewidth = 0.2) +
-  scale_fill_manual(
-    values = c(
-      brain = "red2", 
-      intestine = "gold2",
-      kidney = "darkolivegreen4",
-      liver = "deepskyblue2",
-      muscle = "darkorchid2")) +
-  scale_x_continuous(breaks = c(0, 12, 24, 48, 72)) +
-  theme_minimal() +
-  labs(
-    title = "Expression of genes with time",
-    subtitle = "Genes with significantly different expression compared to t=0 (t-test, p > 0.05)",
-    x = "timepoints [h]",
-    y = "number of differentially expressed genes")
-```
-
-### Alternative solution closer to the paper
-
-```{r}
-
-#| label: Alternative solution closer to the paper
-
-library(limma)
-
-# needs columns: tissue, mouse, timepoint, ENTREZ_ID, expression
-limma_res <- data_aug |>
-  group_split(tissue) |>
-  map_dfr(function(d) {
-    tis <- unique(d$tissue)
-
-    mat <- d |>
-      mutate(sample_id = paste(mouse, timepoint, sep = "_")) |>
-      select(ENTREZ_ID, sample_id, expression) |>
-      pivot_wider(names_from = sample_id, values_from = expression) |>
-      tibble::column_to_rownames("ENTREZ_ID") |>
-      as.matrix()
-
-    meta <- d |>
-      mutate(sample_id = paste(mouse, timepoint, sep = "_")) |>
-      distinct(sample_id, mouse, timepoint)
-    meta <- meta[match(colnames(mat), meta$sample_id), ]
-    meta$tp <- factor(paste0("t", meta$timepoint),
-                      levels = paste0("t", c(0, 12, 24, 48, 72)))
-
-    design <- model.matrix(~ 0 + tp, data = meta)
-    colnames(design) <- levels(meta$tp)
-
-    cm  <- makeContrasts(t12 - t0, t24 - t0, t48 - t0, t72 - t0, levels = design)
-    fit <- lmFit(mat, design) |> contrasts.fit(cm) |> eBayes()
-
-    map_dfr(colnames(cm), function(cn) {
-      topTable(fit, coef = cn, number = Inf, adjust.method = "BH") |>
-        tibble::rownames_to_column("ENTREZ_ID") |>
-        transmute(tissue = tis,
-                  timepoint = as.numeric(gsub("t(\\d+) - t0", "\\1", cn)),
-                  ENTREZ_ID, mean_log2fc = logFC,
-                  p.value = P.Value, q_value = adj.P.Val,
-                  is_sig = adj.P.Val < 0.05)
-    })
-  })
-
-
-# histogram
-limma_res |> 
   filter(is_sig == TRUE) |> 
   ggplot(mapping = aes(x = timepoint,
                        fill = tissue,
