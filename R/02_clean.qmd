@@ -7,14 +7,23 @@ format: html
 #| label: libraries
 #| echo: FALSE
  
-
-
+library(tidyverse)
 ```
 
-```{#| label: new dataframe}
+```{r}
+#| label: import data to environment
+#| echo: FALSE
+#| message: FALSE
+
+# import data from data folder to environment
+dat_metadata <- read_tsv("../data/dat_metadata.tsv")
+```
+
+```{r}
+#| label: clean metadata
 
 # choose useful columns from metadata
-metadata_clean <- metadata |> 
+dat_metadata_clean <- dat_metadata |> 
   dplyr::select(title, 
          geo_accession, 
          source_name_ch1, 
@@ -24,4 +33,12 @@ metadata_clean <- metadata |>
   dplyr::rename(mouse = `mouse:ch1`,
          timepoint = `timepoint:ch1`,
          tissue = `tissue:ch1`)
+```
+
+```{r}
+#| label: write file
+
+#write file
+write_tsv(dat_metadata_clean, file = "../data/dat_metadata_clean.tsv")
+dat_metadata_clean
 ```

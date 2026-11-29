@@ -33,14 +33,14 @@ dir.create("../data/_raw", recursive = TRUE)
 
 #Extract data from raw file
 dat_metadata <- Biobase::pData(GSE24504_raw)
-write_delim(dat_metadata, file = "../data/dat_metadata.tsv")
+write_tsv(dat_metadata, file = "../data/dat_metadata.tsv")
 
 dat_annotation <- Biobase::fData(GSE24504_raw)
-write_delim(dat_annotation, file = "../data/dat_annotation.tsv")
+write_tsv(dat_annotation, file = "../data/dat_annotation.tsv")
 
 dat_expression <- Biobase::exprs(GSE24504_raw) |> 
-  as.data.frame(dat_expression)
-write_delim(dat_expression, file = "../data/dat_expression")
+  as.data.frame()
+write_tsv(dat_expression, file = "../data/dat_expression.tsv")
 ```
 
 ```{r}

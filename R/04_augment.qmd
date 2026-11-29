@@ -7,31 +7,43 @@ editor: visual
 
 ## Clean data
 
+### Libraries
+
 ```{r}
 #| label: packages and libraries
-#| answer: FALSE
 #| echo: FALSE
+#| message: FALSE
+
 
 # Install packages
-if (!requireNamespace("BiocManager", quietly = TRUE)) {
-  install.packages("BiocManager")}
 if (!requireNamespace("org.Mm.eg.db", "AnnotationDbi", quietly = TRUE)) {
   install.packages(c("org.Mm.eg.db", "AnnotationDbi"))}
 
-library(GEOquery)
 library(tidyverse)
-library(dplyr)
 library(AnnotationDbi)
 library(org.Mm.eg.db)
 ```
 
-### Update the labels
+```{r}
+#| label: import data to environment
+#| echo: FALSE
+#| message: FALSE
+
+# import data from data folder to environment
+dat_annotation <- read_tsv("../data/dat_annotation.tsv")
+dat_expression <- read_tsv("../data/dat_expression.tsv")
+dat_metadata_clean <- read_tsv("../data/dat_metadata_clean.tsv")
+
+
+```
+
+### Update the labels of the genes
 
 ```{r}
 #| label: updating annotations
 
 # Prepare accession numbers
-genes_to_update <- annotation |>
+genes_to_update <- dat_annotation |>
   mutate(
     GB_ACC_clean = sub("\\.[0-9]+$", "", 
                        as.character(GB_ACC)))
@@ -99,10 +111,10 @@ genes_updated <- genes_updated |>
 ### Create new data frames
 
 ```{r}
+#| label: new dataframe
 
-
-# join fold change expression with entrez ID to identify genes
-expression_entrezid <- foldChangeExpression |> 
+# join dat_expression with entrez ID to identify genes
+expression_entrez_id <- dat_expression |> 
   as.data.frame() |> 
   tibble::rownames_to_column(var = "ID") |> 
   full_join(genes_updated |> 
@@ -119,15 +131,15 @@ expression_entrezid <- foldChangeExpression |>
                 -FLAG)
 
 # pivot longer for further use
-expression_long <- expression_entrezid |>
+expression_entrez_id_long <- expression_entrez_id |>
   as.data.frame() |>
   pivot_longer(cols = -ENTREZ_ID, 
                names_to = "geo_accession", 
                values_to = "expression")
 
 # join expression and metadata 
-dat_clean_long <- full_join(metadata_clean, 
-                            expression_long, 
+expression_entrez_id_long_metadata <- full_join(dat_metadata_clean, 
+                            expression_entrez_id_long, 
                             by = "geo_accession")
 ```
 
@@ -137,12 +149,23 @@ dat_clean_long <- full_join(metadata_clean,
 #| answer: FALSE
 
 # create final dataframe to work with
-dat_avg <- dat_clean_long |>
+dat_aug <- expression_entrez_id_long_metadata |>
   filter(!is.na(ENTREZ_ID)) |>
   group_by(title, geo_accession, source_name_ch1, mouse, timepoint, tissue, ENTREZ_ID) |>
   summarise(expression = mean(expression, na.rm = TRUE), .groups = "drop")
 
+```
+
+```{r}
+#| label: write file
+
+#write file
+write_tsv(dat_aug, file = "../data/dat_aug.tsv")
+
+
+
+
+
 # save into data folder
-saveRDS(dat_avg, 
-        "../data/data_aug.rds")
+saveRDS(dat_aug,"../data/dat_aug.rds")
 ```
