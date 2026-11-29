@@ -4,7 +4,13 @@ format: html
 ---
 
 ```{r}
+if (!requireNamespace("ggdendro", quietly = TRUE)) {
+  install.packages("ggdendro")}
+if (!requireNamespace("tidyverse", quietly = TRUE)) {
+  install.packages("tidyverse")}
+
 library(ggplot2)
+library(ggdendro)
 options(bitmapType = "cairo")
 dat_avg <- readRDS("../data/data_aug.rds")
 conflicts_prefer(dplyr::select)
@@ -34,21 +40,28 @@ rownames(expr_mat) <- dat_avg_wide$title
 tissues <- unique(dat_avg_wide$tissue)
 ```
 
-## Quality check ***EVALUATE THE DISTANCE CORRELATION***
+## Quality check pearson correlation distance
 
 ```{r}
-# Sample-vs-sample distance = 1 - Pearson correlation (the paper's setting).
-sample_dist <- as.dist(1 - cor(t(expr_mat)))                   
+sample_dist <- as.dist(1 - cor(t(expr_mat), method = "pearson"))                   
 hc <- hclust(sample_dist, method = "complete")                 
  
-# Colour code: one colour per organ (named vector so we can look colours up by organ)
-tissue_cols <- set_names(rainbow(length(tissues)), tissues)    # rainbow(5) gives 5 colours; set_names() labels each with its organ
+dend <- dendro_data(hc)
 
-plot(hc, labels = FALSE, hang = -1,                            
-     main = "Sample clustering")  
-points(seq_along(hc$order), rep(0, length(hc$order)),          
-       col = tissue_cols[dat_avg_wide$tissue[hc$order]], pch = 15)    
-legend("topright", legend = names(tissue_cols), col = tissue_cols, pch = 15) 
+leaf_tbl <- dend$labels |>
+  mutate(tissue = dat_avg_wide$tissue[hc$order])
+
+ggplot() +
+  geom_segment(data = dend$segments,
+               aes(x = x, y = y, xend = xend, yend = yend)) +
+  geom_point(data = leaf_tbl,
+             aes(x = x, y = 0, color = tissue),
+             shape = 15, size = 2) +
+  labs(title = "Sample clustering", y = "Height", color = "Tissue") +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.title.x = element_blank()) 
 ```
 
 ## PCA for all organs
@@ -56,36 +69,36 @@ legend("topright", legend = names(tissue_cols), col = tissue_cols, pch = 15)
 ```{r}
 pca <- prcomp(expr_mat, scale. = TRUE)
 var_tbl <- tibble(                        
-  var_pct = pca$sdev^2 / sum(pca$sdev^2) * 100,         # % variance per PC
-  cum_pct = cumsum(var_pct),      #running total (sum of PCs)   
+  var_per = pca$sdev^2 / sum(pca$sdev^2) * 100,         # % variance per PC
+  var_cum = cumsum(var_per),      #running total (sum of PCs)   
 ) |>
   rowid_to_column("PC")
 
-#Use smallest number of PCs to explain >=70% of variance
+#Smallest number of PCs to get >=70% of running total
 n_pcs <- var_tbl |>
-  filter(cum_pct >= 70) |>      # PCs until their running total has reached 70%
-  head(n = 1) |>          # First PC # where running total has reached 70%
-  pull(PC)                  # take PC number 
+  filter(var_cum >= 70) |>      # PCs until their running total has reached 70%
+  head(n = 1) |>          
+  pull(PC)                  # take PC number and assign it to n_pcs
 
 text <- str_glue(
-  "Using {n_pcs} PCs ({round(var_tbl$cum_pct[n_pcs], 1)}% of variance)"
+  "Using {n_pcs} PCs ({round(var_tbl$var_cum[n_pcs], 1)}% of variance)"
 )
 
-# Scores = coordinates of every sample in PC space, joined with its labels
-pc_cols <- paste0("PC", 1:n_pcs) #PCs until reached 70%
+#Scores = coordinates of every sample in PC space, joined with its labels
+pc_nums <- paste0("PC", 1:n_pcs) #PCs until reached 70%
 scores <- pca$x |> # Coordinate of each sample in each PC
   as_tibble(rownames = "sample") |>
-  select(sample, all_of(pc_cols)) |>             
+  select(sample, all_of(pc_nums)) |>             
   left_join(dat_avg_wide |> select(title, tissue, timepoint), by = c("sample" = "title")) 
 
 
-ggplot(data = head(var_tbl, 15), aes(PC,var_pct)) +
+ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
   geom_col() +
   xlab("Principal Component") + 
   ylab("Percent variation") +
   theme_bw() +
   labs(caption = text)+
-  ggtitle("Scree Plot for all organ PCA")
+  ggtitle("Scree Plot of All Organ PCA")
 
 
 ```
@@ -104,7 +117,7 @@ ggplot(data=pca_data,
   xlab(paste("PC1 - ", round(var_tbl[1,2],1), "%", sep="")) + 
   ylab(paste("PC2 - ", round(var_tbl[2,2],1), "%", sep="")) +
   theme_bw()+
-  ggtitle("My PCA graph")
+  ggtitle("All organ PCA, PC1 vs PC2")
 ```
 
 #### Make ggplot PCA 3 and 4
@@ -121,36 +134,36 @@ ggplot(data=pca_data, aes(X, Y, label=Sample, color=tissue, shape=time)) +
   xlab(paste("PC3 - ", round(var_tbl[3,2],1), "%", sep="")) + 
   ylab(paste("PC4 - ", round(var_tbl[4,2],1), "%", sep="")) +
   theme_bw()+
-  ggtitle("My PCA graph")
+  ggtitle("All organ PCA, PC3 vs PC4")
 ```
 
 ### Euclidean distances
 
 ```{r}
-# Centroid = the average position of a group of samples (mean of each PC).
+#Centroid = the average position of a group of samples (mean of all samples' position in each PC).
 centroids <- scores |>
-  group_by(tissue, timepoint) |>                      # one group for each organ and timepoint
-  summarise(across(all_of(pc_cols), mean), .groups = "drop")  # average each PC within the group and then remove the groups
+  group_by(tissue, timepoint) |>                      
+  summarise(across(all_of(pc_nums), mean), .groups = "drop")
 
 dist_df <- centroids |>
-  pivot_longer(all_of(pc_cols), names_to = "PC", values_to = "value") |>  # one row per organ x time x PC
-  group_by(tissue, PC) |> # group per tissue and PC centroid
-  mutate(shift = value - value[timepoint == 0]) |> # difference from this organ's 0h value on each PC
+  pivot_longer(all_of(pc_nums), names_to = "PC", values_to = "value") |>  
+  group_by(tissue, PC) |> 
+  mutate(shift = value - value[timepoint == 0]) |> #difference from 0h value on each PC
   group_by(tissue, timepoint) |>
-  summarise(dist = sqrt(sum(shift^2)),  # Euclidean distance = sqrt of summed squared shifts
+  summarise(dist = sqrt(sum(shift^2)),#Euclidean distance = sqrt of summed squared shifts
             .groups = "drop") |>
-  filter(timepoint > 0)                         # the 0h-to-0h distance is 0 by definition
-print(dist_df)
+  filter(timepoint > 0)                         #0h-to-0h distance is 0 
+dist_df
  
-# Plot distance over time
+#Plot distance over time
 dist_df |>
   ggplot(aes(timepoint, dist, 
              color = tissue,
              group = tissue)) +
   geom_line() + geom_point(size = 2) +
   labs(x = "Time of fasting (h)",
-       y = "Euclidean distance from 0h centroid (PC space)",
-       title = "How far has each organ moved from its fed state?") +
+       y = "Euclidean distance from 0h centroid in PC space",
+       title = "Gene expression difference per organ") +
   theme_bw()
 
 ```
@@ -170,29 +183,29 @@ rownames(lk_expr_mat) <- dat_lk$title
   
 pca_lk <- prcomp(lk_expr_mat, scale. = TRUE)
 var_tbl_lk <- tibble(                        
-  var_pct_lk = pca_lk$sdev^2 / sum(pca_lk$sdev^2) * 100,         # % variance per PC
-  cum_pct_lk = cumsum(var_pct_lk),      #running total (sum of PCs)   
+  var_per_lk = pca_lk$sdev^2 / sum(pca_lk$sdev^2) * 100,         #% variance per PC
+  var_cum_lk = cumsum(var_per_lk),      #running total (sum of PCs)   
 ) |>
   rowid_to_column("PC")
 
 #Use smallest number of PCs to explain >=70% of variance
-n_pcs <- var_tbl_lk |>
-  filter(cum_pct_lk >= 70) |>      
+n_pcs_lk <- var_tbl_lk |>
+  filter(var_cum_lk >= 70) |>      
   head(n = 1) |>          
   pull(PC)                  
 
 text_lk <- str_glue(
-  "Using {n_pcs} PCs ({round(var_tbl$cum_pct[n_pcs], 1)}% of variance)"
+  "Using {n_pcs_lk} PCs ({round(var_tbl_lk$var_cum_lk[n_pcs], 1)}% of variance)"
 )
 
 
-ggplot(data = head(var_tbl_lk, 15), aes(PC,var_pct_lk)) +
+ggplot(data = head(var_tbl_lk, 15), aes(PC,var_per_lk)) +
   geom_col() +
   xlab("Principal Component") + 
   ylab("Percent variation") +
   theme_bw() +
   labs(caption = text_lk)+
-  ggtitle("Scree Plot")
+  ggtitle("Scree Plot of kidney and liver PCA")
 ```
 
 ### Make liver and kidney ggplot 1 and 2
@@ -209,6 +222,62 @@ ggplot(data=pca_data_lk,
   xlab(paste("PC1 - ", round(var_tbl_lk[1,2],1), "%", sep="")) + 
   ylab(paste("PC2 - ", round(var_tbl_lk[2,2],1), "%", sep="")) +
   theme_bw()+
-  ggtitle("My PCA graph")
+  ggtitle("Liver and Kidney PCA, PC1 vs PC2")
 
+```
+
+## PCA for brain and intestine
+
+```{r}
+dat_bi <- dat_avg_wide |>
+  filter(tissue == "brain" | tissue == "intestine")
+  
+bi_expr_mat <- dat_bi |>
+  select(-title, -geo_accession, -mouse, -timepoint, -tissue) |>
+  as.matrix()
+
+rownames(bi_expr_mat) <- dat_bi$title 
+  
+pca_bi <- prcomp(bi_expr_mat, scale. = TRUE)
+var_tbl_bi <- tibble(                        
+  var_per_bi = pca_bi$sdev^2 / sum(pca_bi$sdev^2) * 100,         #% variance per PC
+  var_cum_bi = cumsum(var_per_bi),      #running total (sum of PCs)   
+) |>
+  rowid_to_column("PC")
+
+#Use smallest number of PCs to explain >=70% of variance
+n_pcs_bi <- var_tbl_bi |>
+  filter(var_cum_bi >= 70) |>      
+  head(n = 1) |>          
+  pull(PC)                  
+
+text_bi <- str_glue(
+  "Using {n_pcs} PCs ({round(var_tbl_bi$var_cum_bi[n_pcs_bi], 1)}% of variance)"
+)
+
+
+ggplot(data = head(var_tbl_bi, 15), aes(PC,var_per_bi)) +
+  geom_col() +
+  xlab("Principal Component") + 
+  ylab("Percent variation") +
+  theme_bw() +
+  labs(caption = text_bi)+
+  ggtitle("Scree Plot")
+```
+
+### Make brain and intestine ggplot 1 and 2
+
+```{r}
+pca_data_bi <- data_frame(Sample=rownames(pca_bi$x),
+                       X_bi=pca_bi$x[,1],
+                       Y_bi=pca_bi$x[,2],
+                       tissue = dat_bi$tissue,
+                       time = dat_bi$timepoint)
+ggplot(data=pca_data_bi, 
+       aes(X_bi, Y_bi, label=Sample, color=tissue, shape=time)) +
+  geom_point() +
+  xlab(paste("PC1 - ", round(var_tbl_bi[1,2],1), "%", sep="")) + 
+  ylab(paste("PC2 - ", round(var_tbl_bi[2,2],1), "%", sep="")) +
+  theme_bw()+
+  ggtitle("Brain and Intestine PCA, PC1 vs PC2")
 ```
