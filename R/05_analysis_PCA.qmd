@@ -8,13 +8,17 @@ if (!requireNamespace("ggdendro", quietly = TRUE)) {
   install.packages("ggdendro")}
 if (!requireNamespace("tidyverse", quietly = TRUE)) {
   install.packages("tidyverse")}
+if (!requireNamespace("conflicted", quietly = TRUE)) {
+ install.packages("conflicted")}
 
-library(ggplot2)
+library(tidyverse)
+library(conflicted)
 library(ggdendro)
 options(bitmapType = "cairo")
-dat_avg <- readRDS("../data/data_aug.rds")
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
+
+dat_avg <- readRDS("../data/data_aug.rds")
 ```
 
 ## Wrangling
@@ -22,11 +26,11 @@ conflicts_prefer(dplyr::filter)
 ### Make wide
 
 ```{r}
-dat_avg_wide <- dat_avg |>   
+dat_avg_wide <- dat_avg |>  
   pivot_wider(id_cols = c(title,geo_accession, mouse, timepoint, tissue),
               names_from  = ENTREZ_ID,
               values_from = expression
-              )
+              ) 
 ```
 
 ### Make experimental matrix
@@ -37,7 +41,6 @@ expr_mat <- dat_avg_wide |>
   as.matrix()
 
 rownames(expr_mat) <- dat_avg_wide$title
-tissues <- unique(dat_avg_wide$tissue)
 ```
 
 ## Quality check pearson correlation distance
@@ -58,7 +61,7 @@ ggplot() +
              aes(x = x, y = 0, color = tissue),
              shape = 15, size = 2) +
   labs(title = "Sample clustering", y = "Height", color = "Tissue") +
-  theme_bw() +
+  theme_bw(base_size = 14) +
   theme(axis.text.x = element_blank(),
         axis.ticks.x = element_blank(),
         axis.title.x = element_blank()) 
@@ -96,7 +99,7 @@ ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
   geom_col() +
   xlab("Principal Component") + 
   ylab("Percent variation") +
-  theme_bw() +
+  theme_bw(base_size = 14) +
   labs(caption = text)+
   ggtitle("Scree Plot of All Organ PCA")
 
@@ -106,34 +109,39 @@ ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
 #### Make ggplot PCA 1 and 2
 
 ```{r}
-pca_data <- data_frame(Sample=rownames(pca$x),
+pca_data <- tibble(Sample=rownames(pca$x),
                        X=pca$x[,1],
                        Y=pca$x[,2],
                        tissue = dat_avg_wide$tissue,
                        time = dat_avg_wide$timepoint)
-ggplot(data=pca_data, 
-       aes(X, Y, label=Sample, color=tissue, shape=time)) +
-  geom_point() +
-  xlab(paste("PC1 - ", round(var_tbl[1,2],1), "%", sep="")) + 
-  ylab(paste("PC2 - ", round(var_tbl[2,2],1), "%", sep="")) +
-  theme_bw()+
-  ggtitle("All organ PCA, PC1 vs PC2")
+p_pca <- ggplot(data=pca_data, 
+         aes(X, Y, label=Sample, color=tissue, shape=time)) +
+    geom_point() +
+    xlab(paste("PC1 - ", round(var_tbl[1,2],1), "%", sep="")) + 
+    ylab(paste("PC2 - ", round(var_tbl[2,2],1), "%", sep="")) +
+    theme_bw(base_size = 14)+
+    labs(caption = str_glue(
+    "{n_pcs} PCs, ({round(var_tbl$var_cum[n_pcs], 1)}% of variance)"
+  ))+
+    ggtitle("All organ PCA, PC1 vs PC2")
+p_pca
+
+ggsave("Presentation_files/Resources/pca_pc1_pc2.png", p_pca,  width = 6, height = 4.5, dpi = 300)
 ```
 
 #### Make ggplot PCA 3 and 4
 
 ```{r}
-library(ggplot2)
-pca_data <- data.frame(Sample=rownames(pca$x),
-                       X=pca$x[,2],
+pca_data_34 <- data.frame(Sample=rownames(pca$x),
+                       X=pca$x[,3],
                        Y=pca$x[,4],
                        tissue = dat_avg_wide$tissue,
                        time = dat_avg_wide$timepoint)
-ggplot(data=pca_data, aes(X, Y, label=Sample, color=tissue, shape=time)) +
+ggplot(data=pca_data34, aes(X, Y, label=Sample, color=tissue, shape=time)) +
   geom_point() +
   xlab(paste("PC3 - ", round(var_tbl[3,2],1), "%", sep="")) + 
   ylab(paste("PC4 - ", round(var_tbl[4,2],1), "%", sep="")) +
-  theme_bw()+
+  theme_bw(base_size = 14)+
   ggtitle("All organ PCA, PC3 vs PC4")
 ```
 
@@ -142,7 +150,8 @@ ggplot(data=pca_data, aes(X, Y, label=Sample, color=tissue, shape=time)) +
 ```{r}
 #Centroid = the average position of a group of samples (mean of all samples' position in each PC).
 centroids <- scores |>
-  group_by(tissue, timepoint) |>                      
+  group_by(tissue, timepoint) |>  
+  mutate(timepoint = as.numeric(timepoint)) |>
   summarise(across(all_of(pc_nums), mean), .groups = "drop")
 
 dist_df <- centroids |>
@@ -156,15 +165,20 @@ dist_df <- centroids |>
 dist_df
  
 #Plot distance over time
-dist_df |>
-  ggplot(aes(timepoint, dist, 
-             color = tissue,
-             group = tissue)) +
-  geom_line() + geom_point(size = 2) +
-  labs(x = "Time of fasting (h)",
-       y = "Euclidean distance from 0h centroid in PC space",
-       title = "Gene expression difference per organ") +
-  theme_bw()
+p_dist <-  dist_df |>
+    ggplot(aes(timepoint, dist, 
+               color = tissue,
+               group = tissue)) +
+    geom_line() + geom_point(size = 2) +
+    labs(x = "Time of fasting (h)",
+         y = "Euclidean distance from 0h centroid in PC space",
+         title = "Gene expression difference per organ") +
+    scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+    theme_bw(base_size = 14)
+
+p_dist
+
+ggsave("Presentation_files/Resources/distance_over_time.png", p_dist, width = 6, height = 4.5, dpi = 300)
 
 ```
 
@@ -195,7 +209,7 @@ n_pcs_lk <- var_tbl_lk |>
   pull(PC)                  
 
 text_lk <- str_glue(
-  "Using {n_pcs_lk} PCs ({round(var_tbl_lk$var_cum_lk[n_pcs], 1)}% of variance)"
+  "Using {n_pcs_lk} PCs ({round(var_tbl_lk$var_cum_lk[n_pcs_lk], 1)}% of variance)"
 )
 
 
@@ -203,7 +217,7 @@ ggplot(data = head(var_tbl_lk, 15), aes(PC,var_per_lk)) +
   geom_col() +
   xlab("Principal Component") + 
   ylab("Percent variation") +
-  theme_bw() +
+  theme_bw(base_size = 14) +
   labs(caption = text_lk)+
   ggtitle("Scree Plot of kidney and liver PCA")
 ```
@@ -211,7 +225,7 @@ ggplot(data = head(var_tbl_lk, 15), aes(PC,var_per_lk)) +
 ### Make liver and kidney ggplot 1 and 2
 
 ```{r}
-pca_data_lk <- data_frame(Sample=rownames(pca_lk$x),
+pca_data_lk <- tibble(Sample=rownames(pca_lk$x),
                        X_lk=pca_lk$x[,1],
                        Y_lk=pca_lk$x[,2],
                        tissue = dat_lk$tissue,
@@ -221,63 +235,63 @@ ggplot(data=pca_data_lk,
   geom_point() +
   xlab(paste("PC1 - ", round(var_tbl_lk[1,2],1), "%", sep="")) + 
   ylab(paste("PC2 - ", round(var_tbl_lk[2,2],1), "%", sep="")) +
-  theme_bw()+
+  theme_bw(base_size = 14)+
   ggtitle("Liver and Kidney PCA, PC1 vs PC2")
 
 ```
 
-## PCA for brain and intestine
+## PCA for muscle and intestine
 
 ```{r}
-dat_bi <- dat_avg_wide |>
-  filter(tissue == "brain" | tissue == "intestine")
+dat_mi <- dat_avg_wide |>
+  filter(tissue == "muscle" | tissue == "intestine")
   
-bi_expr_mat <- dat_bi |>
+mi_expr_mat <- dat_mi |>
   select(-title, -geo_accession, -mouse, -timepoint, -tissue) |>
   as.matrix()
 
-rownames(bi_expr_mat) <- dat_bi$title 
+rownames(mi_expr_mat) <- dat_mi$title 
   
-pca_bi <- prcomp(bi_expr_mat, scale. = TRUE)
-var_tbl_bi <- tibble(                        
-  var_per_bi = pca_bi$sdev^2 / sum(pca_bi$sdev^2) * 100,         #% variance per PC
-  var_cum_bi = cumsum(var_per_bi),      #running total (sum of PCs)   
+pca_mi <- prcomp(mi_expr_mat, scale. = TRUE)
+var_tbl_mi <- tibble(                        
+  var_per_mi = pca_mi$sdev^2 / sum(pca_mi$sdev^2) * 100,         #% variance per PC
+  var_cum_mi = cumsum(var_per_mi),      #running total (sum of PCs)   
 ) |>
   rowid_to_column("PC")
 
 #Use smallest number of PCs to explain >=70% of variance
-n_pcs_bi <- var_tbl_bi |>
-  filter(var_cum_bi >= 70) |>      
+n_pcs_mi <- var_tbl_mi |>
+  filter(var_cum_mi >= 70) |>      
   head(n = 1) |>          
   pull(PC)                  
 
-text_bi <- str_glue(
-  "Using {n_pcs} PCs ({round(var_tbl_bi$var_cum_bi[n_pcs_bi], 1)}% of variance)"
+text_mi <- str_glue(
+  "Using {n_pcs_mi} PCs ({round(var_tbl_mi$var_cum_mi[n_pcs_mi], 1)}% of variance)"
 )
 
 
-ggplot(data = head(var_tbl_bi, 15), aes(PC,var_per_bi)) +
+ggplot(data = head(var_tbl_mi, 15), aes(PC,var_per_mi)) +
   geom_col() +
   xlab("Principal Component") + 
   ylab("Percent variation") +
-  theme_bw() +
-  labs(caption = text_bi)+
-  ggtitle("Scree Plot")
+  theme_bw(base_size = 14) +
+  labs(caption = text_mi)+
+  ggtitle("Scree Plot of Muscle and Intestine PCA")
 ```
 
 ### Make brain and intestine ggplot 1 and 2
 
 ```{r}
-pca_data_bi <- data_frame(Sample=rownames(pca_bi$x),
-                       X_bi=pca_bi$x[,1],
-                       Y_bi=pca_bi$x[,2],
-                       tissue = dat_bi$tissue,
-                       time = dat_bi$timepoint)
-ggplot(data=pca_data_bi, 
-       aes(X_bi, Y_bi, label=Sample, color=tissue, shape=time)) +
+pca_data_mi <- tibble(Sample=rownames(pca_mi$x),
+                       X_mi=pca_mi$x[,1],
+                       Y_mi=pca_mi$x[,2],
+                       tissue = dat_mi$tissue,
+                       time = dat_mi$timepoint)
+ggplot(data=pca_data_mi, 
+       aes(X_mi, Y_mi, label=Sample, color=tissue, shape=time)) +
   geom_point() +
-  xlab(paste("PC1 - ", round(var_tbl_bi[1,2],1), "%", sep="")) + 
-  ylab(paste("PC2 - ", round(var_tbl_bi[2,2],1), "%", sep="")) +
-  theme_bw()+
-  ggtitle("Brain and Intestine PCA, PC1 vs PC2")
+  xlab(paste("PC1 - ", round(var_tbl_mi[1,2],1), "%", sep="")) + 
+  ylab(paste("PC2 - ", round(var_tbl_mi[2,2],1), "%", sep="")) +
+  theme_bw(base_size = 14)+
+  ggtitle("Muscle and Intestine PCA, PC1 vs PC2")
 ```
