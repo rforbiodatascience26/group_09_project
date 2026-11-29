@@ -18,7 +18,7 @@ options(bitmapType = "cairo")
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
 
-dat_avg <- readRDS("../data/data_aug.rds")
+dat_avg <- readRDS("../data/dat_aug.rds")
 ```
 
 ## Wrangling
@@ -115,7 +115,7 @@ pca_data <- tibble(Sample=rownames(pca$x),
                        tissue = dat_avg_wide$tissue,
                        time = dat_avg_wide$timepoint)
 p_pca <- ggplot(data=pca_data, 
-         aes(X, Y, label=Sample, color=tissue, shape=time)) +
+         aes(X, Y, label=Sample, color=tissue, shape=factor(time))) +
     geom_point() +
     xlab(paste("PC1 - ", round(var_tbl[1,2],1), "%", sep="")) + 
     ylab(paste("PC2 - ", round(var_tbl[2,2],1), "%", sep="")) +
@@ -132,12 +132,12 @@ ggsave("Presentation_files/Resources/pca_pc1_pc2.png", p_pca,  width = 6, height
 #### Make ggplot PCA 3 and 4
 
 ```{r}
-pca_data_34 <- data.frame(Sample=rownames(pca$x),
+pca_data34 <- data.frame(Sample=rownames(pca$x),
                        X=pca$x[,3],
                        Y=pca$x[,4],
                        tissue = dat_avg_wide$tissue,
                        time = dat_avg_wide$timepoint)
-ggplot(data=pca_data34, aes(X, Y, label=Sample, color=tissue, shape=time)) +
+ggplot(data=pca_data34, aes(X, Y, label=Sample, color=tissue, shape=factor(time))) +
   geom_point() +
   xlab(paste("PC3 - ", round(var_tbl[3,2],1), "%", sep="")) + 
   ylab(paste("PC4 - ", round(var_tbl[4,2],1), "%", sep="")) +
@@ -231,7 +231,7 @@ pca_data_lk <- tibble(Sample=rownames(pca_lk$x),
                        tissue = dat_lk$tissue,
                        time = dat_lk$timepoint)
 ggplot(data=pca_data_lk, 
-       aes(X_lk, Y_lk, label=Sample, color=tissue, shape=time)) +
+       aes(X_lk, Y_lk, label=Sample, color=tissue, shape=factor(time))) +
   geom_point() +
   xlab(paste("PC1 - ", round(var_tbl_lk[1,2],1), "%", sep="")) + 
   ylab(paste("PC2 - ", round(var_tbl_lk[2,2],1), "%", sep="")) +
@@ -288,7 +288,7 @@ pca_data_mi <- tibble(Sample=rownames(pca_mi$x),
                        tissue = dat_mi$tissue,
                        time = dat_mi$timepoint)
 ggplot(data=pca_data_mi, 
-       aes(X_mi, Y_mi, label=Sample, color=tissue, shape=time)) +
+       aes(X_mi, Y_mi, label=Sample, color=tissue, shape=factor(time))) +
   geom_point() +
   xlab(paste("PC1 - ", round(var_tbl_mi[1,2],1), "%", sep="")) + 
   ylab(paste("PC2 - ", round(var_tbl_mi[2,2],1), "%", sep="")) +
