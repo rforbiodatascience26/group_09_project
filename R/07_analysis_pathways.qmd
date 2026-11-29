@@ -1,8 +1,6 @@
 ---
 title: "Pathway Enrichment Analysis"
-author: "Alberto"
 format: html
-editor: visual
 ---
 
 # Pathway Enrichment Analysis
@@ -18,15 +16,13 @@ library("tidyverse")
 library("broom")
 library("msigdbr")
 
-# Read table from 02_clean and fix column types
-dat_aug <- read.table("../data/data_aug", header = TRUE, sep = "\t") |>
+# Read table from data and adjust column types
+dat_aug <- readRDS("../data/dat_aug.rds") |>
   as_tibble() |>
   mutate(
     ENTREZ_ID = as.character(ENTREZ_ID),
     timepoint = as.numeric(timepoint)
   )
-
-dir.create("../results", showWarnings = FALSE, recursive = TRUE)
 ```
 
 ## Compute Gene-Level log2FC vs Baseline (0h)

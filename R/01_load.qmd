@@ -30,7 +30,6 @@ GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
 #make folder data and _raw 
 dir.create("../data/_raw", recursive = TRUE)
 
-
 #Extract data from raw file
 dat_metadata <- Biobase::pData(GSE24504_raw)
 write_tsv(dat_metadata, file = "../data/dat_metadata.tsv")

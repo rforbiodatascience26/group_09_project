@@ -1,29 +1,25 @@
 ---
 title: "06_analysis_lisa"
 format: html
-editor: visual
 ---
 
-## Libraries
+## Setup and Loading Data
 
 ```{r}
-#| label: libraries
+#| label: libraries and loading data
 #| echo: FALSE
-
 
 library("tidyverse")
 library("broom")
-#library("msigdbr")
+
+# import data from data folder
+dat_aug <- readRDS("../data/dat_aug.rds")
 ```
 
 ## Analysis over time
 
 ```{r}
 #| label: analysis expression over time
-
-# import data from data folder
-dat_aug <- readRDS("../data/dat_aug.rds")
-
 
 # Compute baseline expression per tissue and gene 
 baseline_0h_per_gene <- dat_aug |>
