@@ -159,13 +159,6 @@ dat_aug <- expression_entrez_id_long_metadata |>
 ```{r}
 #| label: write file
 
-#write file
-write_tsv(dat_aug, file = "../data/dat_aug.tsv")
-
-
-
-
-
 # save into data folder
 saveRDS(dat_aug,"../data/dat_aug.rds")
 ```
