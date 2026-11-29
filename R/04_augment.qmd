@@ -1,5 +1,5 @@
 ---
-title: "02_clean"
+title: "04_augment"
 format: html
 editor: visual
 ---l
@@ -23,12 +23,6 @@ library(tidyverse)
 library(dplyr)
 library(AnnotationDbi)
 library(org.Mm.eg.db)
-```
-
-```{r}
-#| label: extract data
-
-foldChangeExpression <- readr::read_tsv("../data/foldChangeExpression.tsv")
 ```
 
 ### Update the labels
@@ -105,19 +99,7 @@ genes_updated <- genes_updated |>
 ### Create new data frames
 
 ```{r}
-#| label: new dataframe
 
-# choose useful columns from metadata
-metadata_clean <- metadata |> 
-  dplyr::select(title, 
-         geo_accession, 
-         source_name_ch1, 
-         `mouse:ch1`,
-         `timepoint:ch1`,
-         `tissue:ch1`) |> 
-  dplyr::rename(mouse = `mouse:ch1`,
-         timepoint = `timepoint:ch1`,
-         tissue = `tissue:ch1`)
 
 # join fold change expression with entrez ID to identify genes
 expression_entrezid <- foldChangeExpression |> 

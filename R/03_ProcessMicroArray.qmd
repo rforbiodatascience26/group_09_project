@@ -12,17 +12,135 @@ library(limma)
 
 ```
 
-```{r}
+## from the "02_clean"
 
-```
-
-```         
-```
+## -------
 
 ```{r}
+#| label: inspect_single_array
 
+#Read and inspect the microarray file structure
+rawArray <- read_tsv(
+  rawFiles[1],
+  skip = 1
+)
+
+dim(rawArray)
+head(rawArray)
+colnames(rawArray)
+
+#We identify the columns that we are interested (intensity and backrgound intensity 
+#and test it on the 1st one.
+testArray <- rawArray |>
+  select(
+    Spot = 1,
+    G = 2,
+    Gb = 5,
+    R = 12,
+    Rb = 17
+  ) |>
+  mutate(
+    Spot = str_squish(Spot)
+  )
+head(testArray)
+```
+
+IDENTICAL COLUMNS....
+
+```{r}
+#See if all files have identical column structures...
+
+allHeaders <- rawFiles |>
+  map(function(file) {
+    #Read the first two lines from each file
+    headers <- read_lines(file, n_max = 2)
+    
+    #We only extract if green or red columns
+    #Here you extract the parameter names of each column  
+    tibble(
+      Channel = str_extract(str_split(headers[1], "\t")[[1]], "Green$|Red$"), 
+      
+      Parameter = str_split(headers[2], "\t")[[1]]
+    )
+  })
+
+allHeaders |>   #Then you simply compare the 1st element in the list of tibbles with all the other tibbles.
+  map_lgl(~ identical(.x, allHeaders[[1]])) |>
+  table()
+
+#Return TRUE if all headers are identical
+```
+
+```{r}
+#| label: define-array-reader
+#| message: FALSE
+#| echo: FALSE
+#Read each array file and extract the important columns to us
+readArray <- function(file) {
+
+  read_tsv(
+    file,
+    skip = 1
+  ) |>
+    select(
+      Spot = 1,
+      G = 2,
+      Gb = 5,
+      R = 12,
+      Rb = 17
+    ) |>
+    mutate(
+      Spot = str_squish(Spot)
+    )
+}
+
+#Apply the function on all files and obtain a list of tibbles
+arrayList <- rawFiles |>
+  map(readArray)
+length(arrayList)
+
+
+#Obatain the sample IDs
+sampleIDs <- rawFiles |>
+  basename() |>#Rmvs all the path untile filename
+  str_extract("GSM[0-9]+")
+
+#Verify there are no duplicates
+stopifnot(
+  !anyNA(sampleIDs),
+  !anyDuplicated(sampleIDs)
+)
+
+#Identify all of your tibbles with a name
+arrayList <- arrayList |>
+  set_names(sampleIDs)
+head(names(arrayList))
 
 ```
+
+VERIFICATION...
+
+```{r}
+
+#Verify that there are no spots repeated so that the tables can be combined
+spotLabels <- arrayList[[1]] |>
+  pull(Spot)
+
+stopifnot(
+  !anyDuplicated(spotLabels),
+  !anyNA(spotLabels)
+)
+#Also check if they are in the same order or not
+sameOrder <- arrayList |>
+  map_lgl(
+    ~ identical(.x$Spot, spotLabels)
+  )
+
+table(sameOrder)
+
+```
+
+## -------
 
 ```{r}
 ```
@@ -75,6 +193,7 @@ dim(RG)
 
 #We want to use the annotation becuase we will later want to distinguish
 #the control probes for normalization purposes
+#note for chuy: "annotation" is loaded in 01 already. you can delete this part
 annotation <- read_tsv(file = "../data/_raw/annotation.tsv") |> 
   as_tibble()
 GPL11012 <- getGEO("GPL11012")
