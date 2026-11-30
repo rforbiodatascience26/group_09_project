@@ -15,8 +15,13 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 if (!requireNamespace("GEOquery", quietly = TRUE)) {
   BiocManager::install("GEOquery")}
 
+if (!requireNamespace("here", quietly = TRUE)) {
+  install.packages("here")
+}
+
 library(GEOquery)
 library(tidyverse)
+library(here)
 ```
 
 #### Access the Raw Data from GEO
@@ -29,22 +34,22 @@ We used the getGeo function from GEOquery so we could extract the necessary file
 #| warning: FALSE
 
 #make folder data and _raw 
-dir.create("../data/_raw", recursive = TRUE)
+dir.create(here("data/_raw"), recursive = TRUE)
 
 #Retrieve the MicroArray Device information data from NCBI GEO 
 GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
-saveRDS(GSE24504_raw, file = "../data/_raw/GSE24504_raw.rds")
+saveRDS(GSE24504_raw, file = here("data/_raw/GSE24504_raw.rds"))
 
 #Extract data from raw file
 dat_metadata <- Biobase::pData(GSE24504_raw)
-write_tsv(dat_metadata, file = "../data/01_dat_metadata.tsv")
+write_tsv(dat_metadata, file = here("data/01_dat_metadata.tsv"))
 
 dat_annotation <- Biobase::fData(GSE24504_raw)
-write_tsv(dat_annotation, file = "../data/01_dat_annotation.tsv")
+write_tsv(dat_annotation, file = here("data/01_dat_annotation.tsv"))
 
 dat_expression <- Biobase::exprs(GSE24504_raw) |> 
   as.data.frame()
-write_tsv(dat_expression, file = "../data/01_dat_expression.tsv")
+write_tsv(dat_expression, file = here("data/01_dat_AUTHOR_ReportedExpression.tsv"))
 ```
 
 #### Access the Raw Microarray Data
@@ -60,20 +65,11 @@ options(timeout = 600)
 #Download the supplementary raw microarray data files to process (tar file)
 download.file(
   url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE24nnn/GSE24504/suppl/GSE24504_RAW.tar",
-  destfile = "../data/_raw/GSE24504_RAW_ma.tar",
+  destfile = here("data/_raw/GSE24504_RAW_ma.tar"),
   mode = "wb")
 
 untar(
-  tarfile = "../data/_raw/GSE24504_RAW_ma.tar",
-  exdir = "../data/_raw/GSE24504_RAW_ma")
+  tarfile = here("data/_raw/GSE24504_RAW_ma.tar"),
+  exdir = here("data/_raw/GSE24504_RAW_ma"))
 
-
-
-# Retrieve the paths of the microarray files
-rawFiles <- list.files(
-  path = "../data/_raw/GSE24504_RAW_ma",
-  pattern = "\\.txt\\.gz$",
-  full.names = TRUE)
-
-head(rawFiles)
 ```
