@@ -7,6 +7,7 @@
 ```{r}
 #| label: Load Packages Microarray
 #| echo: false
+#| message: FALSE
 
 if (!requireNamespace("limma", quietly = TRUE)) {
   BiocManager::install("limma")
@@ -27,7 +28,7 @@ library(limma)
 ### Retrieve Microarray Files
 
 ```{r}
-
+#| message: FALSE
 # Retrieve the paths of the individual microarray files (122 files)
 rawFiles <- list.files(
   path = here("data/_raw/GSE24504_RAW_ma"),
@@ -42,6 +43,7 @@ head(rawFiles)
 
 ```{r}
 #| label: Select_MicroArrayIntensities
+#| message: FALSE
 
 #Read and inspect the microarray file structure
 rawArray <- rawFiles |>
@@ -100,6 +102,7 @@ head(names(arrayList))
 
 ```{r}
 #| label: Spot_Order
+#| message: FALSE
 
 #Verify that there are no spots repeated or NA so that the tables are combined
 spotLabels <- arrayList |>
@@ -122,7 +125,7 @@ stopifnot(all(sameOrder))
 ### Limma Data Object Creation
 
 ```{r}
-
+#| message: FALSE
 #| label: create-intensity-matrices
 
 #Get all the intensities and backgrounds together in their respective tables,
@@ -176,6 +179,7 @@ dim(RG)
 ```{r}
 
 #| label: inspect-annotation
+#| message: FALSE
 
 #We want to use the annotation because we will later want to distinguish
 #the control probes for normalization purposes
@@ -203,6 +207,7 @@ RG$genes <- as.data.frame(annotationPrepared)
 #| label: raw-intensity-boxplots
 #| fig-width: 12
 #| fig-height: 7
+#| message: FALSE
 
 par(mfrow = c(2, 1),
     mar = c(2, 4, 3, 1))
@@ -266,7 +271,7 @@ ggsave(
 ```{r}
 #| label: background-correction
 #| message: FALSE
-#| echo: FALSE
+
 
 #Correct for the background noise using normexp (authors did the same)
 #Can manage background higher than measurment... uses normal distribution to model noise
@@ -412,6 +417,7 @@ ggsave(
 ```{r}
 
 #| label: Log2Fold_Change_Extraction
+#| message: FALSE
 
 #The authors had discrepancies in their labels between the the G and the R
 #so we capture the log2FoldChange and invert it to get the right values...
@@ -440,6 +446,7 @@ write_tsv(
 ```
 
 ```{r}
+#| message: FALSE
 #COMPRARE TO THEIR RESULTS
 # Load the expression values reported by the authors
 publishedExpression <- read_tsv(

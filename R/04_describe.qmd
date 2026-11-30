@@ -1,0 +1,72 @@
+## 04 describe
+
+------------------------------------------------------------------------
+
+### Describe the data
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+#Load data
+library("tidyverse")
+
+library("here")
+
+dat_aug <- readRDS(here("data/03_dat_aug.rds")) |>
+  as_tibble()
+```
+
+```{r}
+
+#| label: overview
+
+#Dataset Overview. Basic counts of genes, tissues, and timepoints in the cleaned dataset.
+dat_aug |>
+  summarise(
+    n_rows = n(),
+    #UNIQUE genes
+    n_genes = n_distinct(ENTREZ_ID),
+    n_tissues = n_distinct(tissue),
+    n_timepoints = n_distinct(timepoint)
+  )
+```
+
+```{r}
+#| label: summary-tissue
+
+#Summary statistics by Tissue. Mean and standard deviation of gene expression per organ.
+dat_aug |>
+  group_by(tissue) |>
+  summarise(
+    n = n(),
+    mean_expr = mean(expression, na.rm = TRUE),
+    sd_expr = sd(expression, na.rm = TRUE)
+  )
+```
+
+```{r}
+#| label: plot-boxplot
+
+#Plot Expression Distribution
+p_box <- dat_aug |>
+  ggplot(aes(x = tissue, y = expression, fill = factor(timepoint))) +
+  geom_boxplot(outlier.size = 0.5) +
+  labs(
+    title = "Gene Expression Distribution by Organ and Fasting Time",
+    x = "Organ",
+    y = "Expression (log2)",
+    fill = "Time (h)"
+  ) +
+  theme_minimal()
+
+p_box
+
+ggsave(
+  filename = here("results/04_expression_boxplot.png"),
+  plot = p_box,
+  width = 9,
+  height = 5
+)
+```
