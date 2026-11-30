@@ -378,7 +378,7 @@ MAplotData <- bind_rows(
 )
 
 #Plot both graphs side by side
-MAplotData |>
+NormalizationGraph <- MAplotData |>
   mutate(
     Processing = factor(
       Processing,
@@ -401,6 +401,13 @@ MAplotData |>
   facet_wrap(~ Processing) +
   theme_minimal()
 
+ggsave(
+  filename = here("results", "NormalizationGraph.png"),
+  plot = NormalizationGraph,
+  width = 10,
+  height = 5,
+  dpi = 300
+)
 
 ```
 
