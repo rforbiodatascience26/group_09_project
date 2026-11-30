@@ -92,6 +92,121 @@ write_tsv(dat_expression, file = "../data/dat_expression.tsv")
 
 ![](Resources/Diagram_v1.png){fig-align="center" width="60%" style="border: 2px solid #557ac9; border-radius: 100px;"}
 
+## Methods: Microarray preprocessing
+
+::::: columns
+
+:::: {.column width="40%"}
+
+::: {style="font-size: 0.58em; line-height: 1.35;"}
+
+[**limma + Tidyverse**]{style="color: #38bdf8;"}
+
+- 122 two-color microarrays
+- Extraction of R, G, Rb and Gb intensities
+- Normexp background correction
+- Print-tip LOESS normalization
+- Extraction of normalized log~2~ ratios
+
+**Normalization layout**
+
+- 24 print-tip blocks, 945 spots per block
+- Control probes excluded from the LOESS fit
+
+:::
+
+::::
+
+:::: {.column width="60%"}
+
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: true
+
+RG_corrected <- RG |>
+  backgroundCorrect(method = "normexp",
+                    offset = 0)
+
+MA <- RG_corrected |>
+  normalizeWithinArrays(
+    layout = printLayout,
+    method = "printtiploess",
+    weights = normalizationWeights,
+    bc.method = "none"
+  )
+```
+
+::: {style="text-align: center; margin-top: 15px; font-size: 0.43em; line-height: 1.2;"}
+
+![](../results/NormalizationGraph.png){width="100%" style="background-color: white; border-radius: 8px; max-height: 280px; object-fit: contain; display: block; margin: 0 auto 6px;"}  
+MA plots before and after normalization.
+
+:::
+
+::::
+
+:::::
+
+## Results: Microarray data validation
+
+```{=html}
+<div style="display:flex; gap:25px;">
+
+<div style="width:49%; text-align:center;">
+<img src="../results/correlationHistogram.png"
+style="width:100%; height:260px; object-fit:contain; background:white; border-radius:8px; margin:0;">
+
+<p style="font-size:18px; margin:5px;">
+Pearson correlation across 122 samples
+</p>
+</div>
+
+<div style="width:49%; text-align:center;">
+<img src="../results/correlationPlot.png"
+style="width:100%; height:260px; object-fit:contain; background:white; border-radius:8px; margin:0;">
+
+<p style="font-size:18px; margin:5px;">
+Calculated vs. published values (GSM603490)
+</p>
+</div>
+
+</div>
+
+<div style="display:flex; gap:25px; margin-top:18px;">
+
+<div style="width:49%; font-size:19px;">
+
+<strong>Example: same sample column</strong>
+
+<table style="font-size:18px; margin:8px 0;">
+<tr><th>Probe</th><th>Calculated</th><th>Published</th></tr>
+<tr><td>1</td><td>0.82</td><td>0.81</td></tr>
+<tr><td>2</td><td>-1.36</td><td>-1.34</td></tr>
+<tr><td>3</td><td>0.14</td><td>0.15</td></tr>
+</table>
+
+<span style="font-size:15px;">Illustrative values</span>
+
+</div>
+
+<div style="width:49%; font-size:21px; line-height:1.3;">
+
+<strong style="color:#38bdf8;">Validation</strong>
+
+<ul>
+<li>Compare corresponding probes for each sample.</li>
+<li>Calculate Pearson correlation for each pair of columns.</li>
+<li>Most samples showed correlations close to 1.</li>
+</ul>
+
+</div>
+</div>
+```
+
+
+
+
 ## Methods: Data workflow example
 
 ```{=html}
@@ -176,15 +291,6 @@ expression_entrez_id <- dat_expression |>
 ```
 :::
 :::::
-
-## Chuy 1
-
-chuy1
-
-
-## Chuy 1
-
-chuy2
 
 
 
@@ -429,3 +535,6 @@ chuy2
 }
 </style>
 ```
+
+
+
