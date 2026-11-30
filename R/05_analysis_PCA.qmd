@@ -32,7 +32,7 @@ conflicts_prefer(dplyr::filter)
 conflicts_prefer(dplyr::slice)
 
 
-dat_avg <- readRDS("../data/03_dat_aug.rds")
+dat_avg <- readRDS(here("data/03_dat_aug.rds"))
 
 source("99_proj_func.R")
 tisscolors <- get_tissue_colors()
@@ -101,7 +101,7 @@ dendogram <- ggplot() +
 dendogram
 
 ggsave(
-  "../results/05_dendogram.png",
+  here("results/05_dendogram.png"),
   dendogram,
   width = 6,
   height = 4.5,
@@ -208,7 +208,7 @@ p_pca <- ggplot(
 p_pca
 
 ggsave(
-  "../results/05_pca_pc1_pc2.png",
+  here("results/05_pca_pc1_pc2.png"),
   p_pca,
   width = 6,
   height = 4.5,
@@ -261,7 +261,7 @@ s_pca <- ggplot(
 s_pca
 
 ggsave(
-  "../results/05_pca_pc3_pc4.png",
+  here("results/05_pca_pc3_pc4.png"),
   s_pca,
   width = 6,
   height = 4.5,
@@ -334,7 +334,7 @@ p_dist <- dist_df |>
 p_dist
 
 ggsave(
-  "../results/05_distance_over_time.png",
+  here("results/05_distance_over_time.png"),
   p_dist,
   width = 6,
   height = 4.5,
@@ -437,7 +437,7 @@ p_pca_lk <- ggplot(
 p_pca_lk
 
 ggsave(
-  "../results/05_pca_lk_pc1_pc2_p.png",
+  here("results/05_pca_lk_pc1_pc2_p.png"),
   p_pca_lk,
   width = 6,
   height = 4.5,
@@ -540,7 +540,7 @@ p_pca_mi <- ggplot(
 p_pca_mi
 
 ggsave(
-  "../results/05_pca_mi_pc1_pc2.png",
+  here("results/05_pca_mi_pc1_pc2.png"),
   p_pca_mi,
   width = 6,
   height = 4.5,
