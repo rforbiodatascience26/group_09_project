@@ -51,11 +51,6 @@ tis_stats <- dat_aug |>
   mutate(q_value = p.adjust(p.value, method = "BH"),
          is_sig = q_value < 0.05)
 
-## adjust p.values
-tis_stats <- tis_stats |> 
-  mutate(q_value = p.adjust(p.value, method = "BH"),
-         is_sig = q_value < 0.05)
-
 ```
 
 ##### Make histogram of analysis over time
