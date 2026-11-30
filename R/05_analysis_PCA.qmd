@@ -4,7 +4,7 @@
 
 ### Make the PCA Analysis
 
-We decided to make a PCA analysis to observe how the data behaves and ensure that the biggest source of variance comes from the tissues from where the RNA was extracted, and not any other possible variable.
+We decided to run a PCA analysis to observe how the data behaves and ensure that the largest source of variance comes from the tissue from which the RNA was extracted, not any other variable.
 
 ```{r}
 #| label: Load libraries and data
@@ -46,7 +46,7 @@ dat_avg_wide <- dat_avg |>
 
 #### Make the experimental matrix
 
-The data was made as a matrix since it's the necessary format
+The data was made into a matrix since it's the necessary format
 
 ```{r}
 expr_mat <- dat_avg_wide |>
@@ -56,9 +56,9 @@ expr_mat <- dat_avg_wide |>
 rownames(expr_mat) <- dat_avg_wide$title
 ```
 
-#### Quality check with pearson correlation distance
+#### Quality check with Pearson correlation distance
 
-To observe how genes cluster before the PCA analysis a dendogram was done using the pearson correlation distance, that was also used in the paper where the data was extracted. As can be observed, all genes cluster correctly according to tissues
+To observe how genes cluster before the PCA analysis, a dendrogram was made using the Pearson correlation distance, which was also used in the paper where the data was extracted. As observed, all genes cluster correctly by tissue, except for liver and kidney.
 
 ```{r}
 sample_dist <- as.dist(1 - cor(t(expr_mat), method = "pearson"))                   
@@ -88,6 +88,8 @@ ggsave("../results/05_dendogram.png", dendogram,  width = 6, height = 4.5, dpi =
 ```
 
 #### PCA for all organs
+
+A PCA was made for all organs to observe how they cluster and view which is the greatest source of variability, which organs are similar, and observe if time also clusters.
 
 ```{r}
 pca <- prcomp(expr_mat, scale. = TRUE)
@@ -128,6 +130,8 @@ ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
 
 ##### Make ggplot PCA 1 and 2
 
+A ggplot was made of PC1 and PC2, which are the two directions that cause a bigger change in the samples. It can be observed that all tissues cluster independently except for liver and kidney.
+
 ```{r}
 pca_data <- tibble(Sample=rownames(pca$x),
                        X=pca$x[,1],
@@ -152,6 +156,8 @@ ggsave("../results/05_pca_pc1_pc2.png", p_pca,  width = 6, height = 4.5, dpi = 3
 
 ##### Make ggplot PCA 3 and 4
 
+A ggplot was also made of PC3 and PC4 as part of the exploratory analysis; as can be observed, muscle and intestine now cluster.
+
 ```{r}
 pca_data34 <- data.frame(Sample=rownames(pca$x),
                        X=pca$x[,3],
@@ -175,6 +181,8 @@ ggsave("../results/05_pca_pc3_pc4.png", s_pca,  width = 6, height = 4.5, dpi = 3
 ```
 
 #### Euclidean distance analysis
+
+An analysis of Euclidean distances was made to observe how fast and how much each tissue varies from its 0h expression after each timepoint, in order to view which organs were most affected by fasting and at what moment this change was most present.
 
 ```{r}
 #Centroid = the average position of a group of samples (mean of all samples' position in each PC).
