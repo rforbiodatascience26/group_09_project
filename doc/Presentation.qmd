@@ -98,6 +98,86 @@ Processing of data and a brief note on organisation
 
 Graphs and results; explain what was found
 
+## Pathway analysis
+:::: {.columns}
+
+::: {.column width="40%"}
+
+![](../../results/07_key_plot_pathways_heatmap.png){fig-align="center" width="80%"}
+
+- Overall down regulation
+- Immune System &amp; Cell growth down regulation
+- Intestinal fatty acid up regulation
+
+:::
+
+::: {.column width="60%"}
+
+<div class="step-banner">
+<div class="step-box">
+<small>Step 1</small><br>
+<strong>log2FC</strong><br>
+<small>vs. 0h</small>
+</div>
+<span class="step-arrow">➔</span>
+<div class="step-box">
+<small>Step 2</small><br>
+<strong>inner_join</strong><br>
+<small>with 50 mouse Hallmark</small>
+</div>
+<span class="step-arrow">➔</span>
+<div class="step-box">
+<small>Step 3</small><br>
+<strong>t.test</strong><br>
+<small>+ BH FDR &lt; 0.05</small>
+</div>
+</div>
+
+![](../../results/07_pathways_kinetics.png){fig-align="center" width="85%"}
+
+<div class="bullet-card">
+<ul>
+<li>Sharp drop in muscle</li>
+<li>General trend (drop-rebound-decline)</li>
+<li>Early fatty acid metabolism rise</li>
+</ul>
+</div>
+
+:::
+
+::::
+
+<style>
+.step-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #232d42;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.step-box {
+  flex: 1;
+  text-align: center;
+  background: #364966;
+  border: 1px solid #6b8cae;
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.step-arrow {
+  color: #38bdf8;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+.bullet-card ul {
+  margin: 0;
+}
+</style>
+
 ## Major findings
 
 Summary of the important things found
@@ -119,7 +199,7 @@ Brief conclusion, detailing what was found from the dataset and our knowledge of
 
 <style>
 .reveal .slide-logo {
-  max-height: 100px !important;
+  max-height: 70px !important;
   height: auto !important;
   width: auto !important;
 }
