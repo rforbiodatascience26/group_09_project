@@ -24,23 +24,23 @@ library(tidyverse)
 #| label: AccessData
 #| echo: FALSE
 
-#Retrieve the MicroArray Device information data from NCBI GEO 
-GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
-
 #make folder data and _raw 
 dir.create("../data/_raw", recursive = TRUE)
 
+#Retrieve the MicroArray Device information data from NCBI GEO 
+GSE24504_raw <- getGEO("GSE24504", GSEMatrix = TRUE, getGPL = TRUE)[[1]]
+saveRDS(GSE24504_raw, file = "../data/_raw/GSE24504_raw.rds")
 
 #Extract data from raw file
 dat_metadata <- Biobase::pData(GSE24504_raw)
-write_tsv(dat_metadata, file = "../data/dat_metadata.tsv")
+write_tsv(dat_metadata, file = "../data/01_dat_metadata.tsv")
 
 dat_annotation <- Biobase::fData(GSE24504_raw)
-write_tsv(dat_annotation, file = "../data/dat_annotation.tsv")
+write_tsv(dat_annotation, file = "../data/01_dat_annotation.tsv")
 
 dat_expression <- Biobase::exprs(GSE24504_raw) |> 
   as.data.frame()
-write_tsv(dat_expression, file = "../data/dat_expression.tsv")
+write_tsv(dat_expression, file = "../data/01_dat_expression.tsv")
 ```
 
 ```{r}
@@ -52,18 +52,18 @@ options(timeout = 600)
 #Download the supplementary raw microarray data files to process (tar file)
 download.file(
   url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE24nnn/GSE24504/suppl/GSE24504_RAW.tar",
-  destfile = "../data/_raw/GSE24504_RAW.tar",
+  destfile = "../data/_raw/GSE24504_RAW_ma.tar",
   mode = "wb")
 
 untar(
-  tarfile = "../data/_raw/GSE24504_RAW.tar",
-  exdir = "../data/_raw/GSE24504_RAW")
+  tarfile = "../data/_raw/GSE24504_RAW_ma.tar",
+  exdir = "../data/_raw/GSE24504_RAW_ma")
 
 
 
 # Retrieve the paths of the microarray files
 rawFiles <- list.files(
-  path = "../data/_raw/GSE24504_RAW",
+  path = "../data/_raw/GSE24504_RAW_ma",
   pattern = "\\.txt\\.gz$",
   full.names = TRUE)
 

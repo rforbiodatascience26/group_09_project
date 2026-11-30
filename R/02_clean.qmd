@@ -16,7 +16,7 @@ library(tidyverse)
 #| message: FALSE
 
 # import data from data folder to environment
-dat_metadata <- read_tsv("../data/dat_metadata.tsv")
+dat_metadata <- read_tsv("../data/01_dat_metadata.tsv")
 ```
 
 ```{r}
@@ -39,6 +39,5 @@ dat_metadata_clean <- dat_metadata |>
 #| label: write file
 
 #write file
-write_tsv(dat_metadata_clean, file = "../data/dat_metadata_clean.tsv")
-dat_metadata_clean
+write_tsv(dat_metadata_clean, file = "../data/02_dat_metadata_clean.tsv")
 ```

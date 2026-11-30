@@ -1,8 +1,6 @@
 ---
 title: "Pathway Enrichment Analysis"
-author: "Alberto"
 format: html
-editor: visual
 ---
 
 # Pathway Enrichment Analysis
@@ -18,15 +16,13 @@ library("tidyverse")
 library("broom")
 library("msigdbr")
 
-# Read table from 02_clean and fix column types
-dat_aug <- read.table("../data/data_aug", header = TRUE, sep = "\t") |>
+# Read table from data and adjust column types
+dat_aug <- readRDS("../data/03_dat_aug.rds") |>
   as_tibble() |>
   mutate(
     ENTREZ_ID = as.character(ENTREZ_ID),
     timepoint = as.numeric(timepoint)
   )
-
-dir.create("../results", showWarnings = FALSE, recursive = TRUE)
 ```
 
 ## Compute Gene-Level log2FC vs Baseline (0h)
@@ -66,7 +62,7 @@ We download the 50 hallmark pathways from mouse and compare with our genes expre
 ```{r}
 #| label: pathway-enrichment
 
-# Download the 50 hallmark pathways from mouse
+# Download the 50 hallmark (category = "H") pathways from mouse
 hallmark_mm <- msigdbr(species = "Mus musculus", category = "H") |>
   transmute(
     pathway = gs_name |>
@@ -160,7 +156,7 @@ ggsave(
 )
 ```
 
--   Most pathwaysare downregulated at 72h, especially immune responses (Interferon Alpha/Gamma, Allograft Rejection) and growth/cell-cycle pathways (mTORC1, G2M Checkpoint). This shows a energy conservation strategy.
+-   Most pathwaysare downregulated at 72h, especially immune responses (Interferon Alpha/Gamma, Allograft Rejection) and growth/cell-cycle pathways (E2f targets, G2M Checkpoint). This shows a energy conservation strategy.
 
 -   Muscle shows the strongest overall drop, while liver, and even brain, clearly shut down Cholesterol Homeostasis
 

@@ -1,0 +1,72 @@
+---
+title: "06_analysis_tissues"
+format: html
+---
+
+## Setup and Loading Data
+
+```{r}
+#| label: libraries and loading data
+#| echo: FALSE
+
+library("tidyverse")
+library("broom")
+
+# import data from data folder
+dat_aug <- readRDS("../data/03_dat_aug.rds")
+```
+
+## Analysis over time
+
+```{r}
+#| label: analysis expression over time
+
+
+
+##statistical model
+tis_stats <- dat_aug |>
+  mutate(timepoint = factor(timepoint)) |>   # 0 is the reference level
+  group_by(tissue, ENTREZ_ID) |>
+  nest() |>
+  mutate(model = map(.x = data, 
+                     .f = ~ lm(expression ~ timepoint, 
+                               data = .x)),
+         coefs = map(.x = model, 
+                     .f = ~tidy(x = .x,
+                                conf.int = TRUE,
+                                conf.level = 0.95))) |>
+  unnest(coefs) |>
+  dplyr::filter(term != "(Intercept)")
+
+## adjust p.values
+tis_stats <- tis_stats |> 
+  mutate(q_value = p.adjust(p.value, method = "BH"),
+         is_sig = q_value < 0.05)
+
+# histogramm
+tis_stats |> 
+  mutate(term = as.factor(term)) |> 
+  dplyr::filter(is_sig == TRUE) |> 
+  ggplot(mapping = aes(x = term,
+                       fill = tissue,
+                       group = tissue)) +
+  geom_bar(position = "dodge",
+           colour = "black",
+           linewidth = 0.1,
+           width = 0.8) +
+  scale_x_discrete(breaks = c("timepoint12", "timepoint24", "timepoint48", "timepoint72"),
+  labels = c("12", "24", "48", "72")) +
+  scale_fill_manual(
+    values = c(
+      brain = "red2", 
+      intestine = "gold2",
+      kidney = "darkolivegreen4",
+      liver = "deepskyblue2",
+      muscle = "darkorchid2")) +
+  theme_minimal() +
+  labs(
+    title = "Temporal Dynamics per Tissue",
+    subtitle = "Genes with significantly different expression compared to t=0 (p > 0.05)",
+    x = "Fasting Duration (hours)",
+    y = "Amount of differently expressed genes (vs. 0h)")
+```
