@@ -485,6 +485,84 @@ Tidyverse</strong></span></p>
 <h2>Results and discussion</h2>
 <p>Graphs and results; explain what was found</p>
 </section>
+<section id="pathway-analysis" class="slide level2">
+<h2>Pathway analysis</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../../results/07_key_plot_pathways_heatmap.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+<ul>
+<li>Overall down regulation</li>
+<li>Immune System &amp; Cell growth down regulation</li>
+<li>Intestinal fatty acid up regulation</li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="step-banner">
+<div class="step-box">
+<p><small>Step 1</small><br> <strong>log2FC</strong><br> <small>vs.&nbsp;0h</small></p>
+</div>
+<span class="step-arrow">➔</span>
+<div class="step-box">
+<p><small>Step 2</small><br> <strong>inner_join</strong><br> <small>with 50 mouse Hallmark</small></p>
+</div>
+<span class="step-arrow">➔</span>
+<div class="step-box">
+<p><small>Step 3</small><br> <strong>t.test</strong><br> <small>+ BH FDR &lt; 0.05</small></p>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../../results/07_pathways_kinetics.png" class="quarto-figure quarto-figure-center" style="width:85.0%"></p>
+</figure>
+</div>
+<div class="bullet-card">
+<ul>
+<li>
+Sharp drop in muscle
+</li>
+<li>
+General trend (drop-rebound-decline)
+</li>
+<li>
+Early fatty acid metabolism rise
+</li>
+</ul>
+</div>
+</div></div>
+<style>
+.step-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #232d42;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.step-box {
+  flex: 1;
+  text-align: center;
+  background: #364966;
+  border: 1px solid #6b8cae;
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.step-arrow {
+  color: #38bdf8;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+.bullet-card ul {
+  margin: 0;
+}
+</style>
+</section>
 <section id="major-findings" class="slide level2">
 <h2>Major findings</h2>
 <p>Summary of the important things found</p>
@@ -504,7 +582,7 @@ Tidyverse</strong></span></p>
 
 <style>
 .reveal .slide-logo {
-  max-height: 100px !important;
+  max-height: 70px !important;
   height: auto !important;
   width: auto !important;
 }
