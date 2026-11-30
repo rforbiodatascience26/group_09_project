@@ -19,6 +19,139 @@ dat_aug <- readRDS("../data/03_dat_aug.rds")
 ## Analysis over time
 
 ```{r}
+# temp
+
+temp <- dat_aug |> 
+  dplyr::filter(ENTREZ_ID == "73139") |> 
+  select()
+
+temp_nest <- temp |> 
+  group_by(tissue, timepoint) |> 
+  nest() |> 
+  ungroup()
+
+temp_new <- temp |> 
+  group_by(tissue, timepoint) |> 
+  nest() |> 
+  ungroup()
+  mutate(model_object = map(.x = data,
+                   .f = ~lm(formula = expression$timepoint ~ expression$timepoint,
+                            data = .x)))
+
+
+
+res <- temp |>
+  group_by(tissue) |>          # drop ENTREZ_ID if you only have one gene
+  nest() |>
+  ungroup() |>
+  mutate(
+    tests = map(data, \(d) {
+      base <- d |> dplyr::filter(timepoint == 0) |> pull(expression)
+      
+      map_dfr(c(12, 24, 48, 72), \(tp) {
+        x <- d |> dplyr::filter(timepoint == tp) |> pull(expression)
+        t.test(x, base) |>
+          tidy() |>
+          mutate(timepoint = tp, .before = 1)
+      })
+    })
+  ) |>
+  dplyr::select(-data) |>
+  unnest(tests) |>
+  group_by(tissue) |>
+  mutate(p_adj = p.adjust(p.value, method = "holm")) |>   # correct for 3 comparisons
+  ungroup()
+
+
+
+## v1
+dat_aug_temp <- dat_aug |>
+  group_by(tissue, ENTREZ_ID) |>          # drop ENTREZ_ID if you only have one gene
+  nest() |>
+  ungroup() |>
+  mutate(
+    tests = map(data, \(d) {
+      base <- d |> dplyr::filter(timepoint == 0) |> pull(expression)
+      
+      map_dfr(c(12, 24, 48, 72), \(tp) {
+        x <- d |> dplyr::filter(timepoint == tp) |> pull(expression)
+        t.test(x, base) |>
+          tidy() |>
+          mutate(timepoint = tp, .before = 1)
+      })
+    })
+  ) |>
+  dplyr::select(-data) |>
+  unnest(tests) |>
+  group_by(tissue) |>
+  mutate(p_adj = p.adjust(p.value, method = "holm")) |>   # correct for 3 comparisons
+  ungroup()
+
+dat_aug_temp |> 
+  dplyr::filter(p.value < 0.05) |> 
+  ggplot(mapping = aes(x = timepoint,
+                       fill = tissue,
+                       group = tissue)) +
+  geom_histogram(binwidth = 6,
+                 position = "dodge",
+                 colour = "black",
+                 linewidth = 0.2) +
+  scale_fill_manual(
+    values = c(
+      brain = "red2", 
+      intestine = "gold2",
+      kidney = "darkolivegreen4",
+      liver = "deepskyblue2",
+      muscle = "darkorchid2")) +
+  scale_x_continuous(breaks = c(0, 12, 24, 48, 72)) +
+  theme_minimal() +
+  labs(
+    title = "Expression of genes with time",
+    subtitle = "Genes with significantly different expression compared to t=0 (t-test, p > 0.05)",
+    x = "timepoints [h]",
+    y = "number of differentially expressed genes")
+
+
+##v2
+dat_aug_temp_v2 <- dat_aug |>
+  mutate(timepoint = factor(timepoint)) |>   # 0 is the reference level
+  group_by(tissue, ENTREZ_ID) |>
+  nest() |>
+  mutate(
+    model = map(data, \(d) lm(expression ~ timepoint, data = d)),
+    coefs = map(model, tidy)
+  ) |>
+  unnest(coefs) |>
+  dplyr::filter(term != "(Intercept)")
+
+
+# histogramm
+dat_aug_temp_v2 |> 
+  mutate(term = as.factor(term)) |> 
+  dplyr::filter(p.value < 0.05) |> 
+  ggplot(mapping = aes(x = term,
+                       fill = tissue,
+                       group = tissue)) +
+  geom_bar(position = "dodge") +
+  scale_fill_manual(
+    values = c(
+      brain = "red2", 
+      intestine = "gold2",
+      kidney = "darkolivegreen4",
+      liver = "deepskyblue2",
+      muscle = "darkorchid2")) +
+  #scale_x_continuous(breaks = c(0, 12, 24, 48, 72)) +
+  theme_minimal() +
+  labs(
+    title = "Expression of genes with time",
+    subtitle = "Genes with significantly different expression compared to t=0 (t-test, p > 0.05)",
+    x = "timepoints [h]",
+    y = "number of differentially expressed genes")
+```
+
+\
+
+```{r}
 #| label: analysis expression over time
 
 # Compute baseline expression per tissue and gene 
