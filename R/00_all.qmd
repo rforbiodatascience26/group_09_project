@@ -8,8 +8,15 @@ format: html
 #| message: FALSE
 if (!requireNamespace("conflicted", quietly = TRUE)) {
  install.packages("conflicted")}
+library(conflicted)
+
+if (!requireNamespace("here", quietly = TRUE)) {
+  install.packages("here")
+}
 
 library(conflicted)
+library(here)
+
 options(bitmapType = "cairo")
 
 conflicts_prefer(dplyr::select)
