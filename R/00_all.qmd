@@ -49,6 +49,8 @@ conflicts_prefer(base::union)
 
 {{< include 03_augment.qmd >}}
 
+{{< include 04_describe.qmd >}}
+
 {{< include 05_analysis_PCA.qmd >}}
 
 {{< include 06_analysis_tissues.qmd >}}
