@@ -12,11 +12,21 @@
 
 # Install packages
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
-  install.packages("BiocManager")}
+  install.packages("BiocManager")
+}
+
+if (!requireNamespace("AnnotationDbi", quietly = TRUE)) {
+  BiocManager::install("AnnotationDbi")
+}
+
+if (!requireNamespace("org.Mm.eg.db", quietly = TRUE)) {
+  BiocManager::install("org.Mm.eg.db")
+}
 
 library(tidyverse)
 library(AnnotationDbi)
 library(org.Mm.eg.db)
+
 ```
 
 ```{r}
@@ -25,9 +35,9 @@ library(org.Mm.eg.db)
 #| message: FALSE
 
 # import data from data folder to environment
-dat_annotation <- read_tsv("../data/01_dat_annotation.tsv")
-dat_expression <- read_tsv("../data/01_dat_expression.tsv")
-dat_metadata_clean <- read_tsv("../data/02_dat_metadata_clean.tsv")
+dat_annotation <- read_tsv(here("data/01_dat_annotation.tsv"))
+dat_expression <- read_tsv(here("data/01_dat_expression.tsv"))
+dat_metadata_clean <- read_tsv(here("data/02_dat_metadata_clean.tsv"))
 
 
 ```
@@ -159,5 +169,5 @@ dat_aug <- expression_entrez_id_long_metadata |>
 #| label: write file
 
 # save into data folder
-saveRDS(dat_aug,"../data/03_dat_aug.rds")
+saveRDS(dat_aug, here("data/03_dat_aug.rds"))
 ```

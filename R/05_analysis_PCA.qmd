@@ -38,7 +38,7 @@ conflicts_prefer(dplyr::slice)
 
 dat_avg <- readRDS(here("data/03_dat_aug.rds"))
 
-source("99_proj_func.R")
+source(here("R/99_proj_func.R"))
 tisscolors <- get_tissue_colors()
 ```
 
