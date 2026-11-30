@@ -1,11 +1,19 @@
 ## 06 Gene Expression Over Time
-___
+
+------------------------------------------------------------------------
 
 ### Observe gene expression over time
+
+To get an overview of the gene's reaction to starving, we looked at the expression of the genes per tissue and over time.
 
 ```{r}
 #| label: libraries and loading data 06 analysis
 #| echo: FALSE
+
+if (!requireNamespace("broom", quietly = TRUE)) {
+  install.packages("broom")}
+if (!requireNamespace("tidyverse", quietly = TRUE)) {
+  install.packages("tidyverse")}
 
 library("tidyverse")
 library("broom")
@@ -19,10 +27,11 @@ tisscolors <- get_tissue_colors()
 ```
 
 #### Analysis over time
+
+To select only the genes that changed their expression significantly (p-value \< 0.05), a linear model was applied. The expression of every gene was compared between the timepoints after fasting (h = 12, 24, 48, 72) and the initial timepoint (h = 0). The p-value was adjusted as proposed in the paper.
+
 ```{r}
-#| label: analysis expression over time
-
-
+#| label: analysis expression over time, data preparation
 
 ##statistical model
 tis_stats <- dat_aug |>
@@ -38,12 +47,17 @@ tis_stats <- dat_aug |>
   mutate(q_value = p.adjust(p.value, method = "BH"),
          is_sig = q_value < 0.05)
 
-
-
 ## adjust p.values
 tis_stats <- tis_stats |> 
   mutate(q_value = p.adjust(p.value, method = "BH"),
          is_sig = q_value < 0.05)
+
+```
+
+##### Make histogram of analysis over time
+
+```{r}
+#| label: analysis expression over time, histogram
 
 # histogram
 tis_exp <- tis_stats |> 
@@ -51,7 +65,7 @@ tis_exp <- tis_stats |>
   dplyr::filter(is_sig == TRUE)
 
 
-his_exp <- ggplot(tis_exp, mapping = aes(x = term,
+tis_exp <- ggplot(tis_exp, mapping = aes(x = term,
                        fill = tissue,
                        group = tissue)) +
   geom_bar(position = "dodge",
