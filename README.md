@@ -32,7 +32,7 @@ Tools: Which AI tools and, where known, models did you use?
 - Copilot
 
 Purpose: For what purposes did you use AI, e.g. brainstorming, literature exploration, conceptual understanding, troubleshooting or language improvement?
-- Coding: Debugging, minor details in code elaboration and aid to understand others code. ggplot plot adjustments, size, theme, labeling, ...
+- Coding: Debugging, minor details in code elaboration and aid to understand others code. ggplot plot adjustments, size, labeling, ...
 - Github: Help to solve merge conflicts and good practices tips.
 - Others: To understand some complicated parts of each other's code.
 
