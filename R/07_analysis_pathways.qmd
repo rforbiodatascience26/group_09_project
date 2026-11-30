@@ -8,9 +8,18 @@ ___
 #| warning: false
 #| echo: FALSE
 
-library("tidyverse")
-library("broom")
-library("msigdbr")
+if (!requireNamespace("here", quietly = TRUE)) {
+  install.packages("here")
+}
+
+if (!requireNamespace("msigdbr", quietly = TRUE)) {
+  install.packages("msigdbr")
+}
+
+library(here)
+library(tidyverse)
+library(broom)
+library(msigdbr)
 source("99_proj_func.R")
 tisscolors <- get_tissue_colors()
 

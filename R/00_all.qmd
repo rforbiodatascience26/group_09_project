@@ -30,6 +30,8 @@ conflicts_prefer(base::setdiff)
 
 {{< include 02_clean.qmd >}}
 
+{{< include 03_ProcessRAWMicroArray.qmd >}}
+
 {{< include 03_augment.qmd >}}
 
 {{< include 05_analysis_PCA.qmd >}}

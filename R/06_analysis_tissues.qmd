@@ -10,13 +10,17 @@ To get an overview of the gene's reaction to starving, we looked at the expressi
 #| label: libraries and loading data 06 analysis
 #| echo: FALSE
 
+if (!requireNamespace("here", quietly = TRUE)) {
+  install.packages("here")
+}
 if (!requireNamespace("broom", quietly = TRUE)) {
   install.packages("broom")}
 if (!requireNamespace("tidyverse", quietly = TRUE)) {
   install.packages("tidyverse")}
 
-library("tidyverse")
-library("broom")
+library(here)
+library(tidyverse)
+library(broom)
 
 
 # import data from data folder
