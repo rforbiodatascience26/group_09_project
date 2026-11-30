@@ -30,6 +30,9 @@ dat_aug <- readRDS(here("data/03_dat_aug.rds")) |>
     ENTREZ_ID = as.character(ENTREZ_ID),
     timepoint = as.numeric(timepoint)
   )
+
+options(bitmapType = "cairo")
+
 ```
 
 #### Compute Gene-Level log2FC vs Baseline (0h)

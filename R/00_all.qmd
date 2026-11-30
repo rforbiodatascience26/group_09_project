@@ -18,6 +18,8 @@ library(conflicted)
 library(here)
 
 options(bitmapType = "cairo")
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
 
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
