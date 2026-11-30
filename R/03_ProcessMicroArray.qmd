@@ -1,7 +1,7 @@
 Load Packages
 
 ```{r}
-#| label: LoadPackages
+#| label: Load Packages Microarray
 #| echo: false
 
 library(GEOquery)

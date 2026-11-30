@@ -1,8 +1,27 @@
 ---
-title: "00_all"
+title: "Full analysis"
 format: html
 ---
 
 ```{r}
+if (!requireNamespace("conflicted", quietly = TRUE)) {
+ install.packages("conflicted")}
 
+library(conflicted)
+
+conflicts_prefer(dplyr::select)
+conflicts_prefer(dplyr::filter)
+conflicts_prefer(base::setdiff)
 ```
+
+{{< include 01_load.qmd >}}
+
+{{< include 02_clean.qmd >}}
+
+{{< include 03_augment.qmd >}}
+
+{{< include 05_analysis_PCA.qmd >}}
+
+{{< include 06_analysis_tissues.qmd >}}
+
+{{< include 07_analysis_pathways.qmd >}}

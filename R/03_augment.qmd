@@ -1,8 +1,6 @@
 ---
 title: "03_augment"
 format: html
-editor: visual
----l
 ---
 
 ## Clean data
@@ -10,14 +8,14 @@ editor: visual
 ### Libraries
 
 ```{r}
-#| label: packages and libraries
+#| label: packages and libraries augment
 #| echo: FALSE
 #| message: FALSE
 
 
 # Install packages
-if (!requireNamespace("org.Mm.eg.db", "AnnotationDbi", quietly = TRUE)) {
-  install.packages(c("org.Mm.eg.db", "AnnotationDbi"))}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")}
 
 library(tidyverse)
 library(AnnotationDbi)
@@ -25,7 +23,7 @@ library(org.Mm.eg.db)
 ```
 
 ```{r}
-#| label: import data to environment
+#| label: import data to environment augment
 #| echo: FALSE
 #| message: FALSE
 

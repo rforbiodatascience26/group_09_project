@@ -1,10 +1,12 @@
 ---
-title: "01_load_new"
+title: "01_load"
 format: html
 ---
 
-## Load Data
+## 01 Load 
 
+### Load Data
+#### Load Libraries
 ```{r}
 #| label: libraries
 #| message: FALSE
@@ -20,6 +22,7 @@ library(GEOquery)
 library(tidyverse)
 ```
 
+#### Access the Raw Data from GEO
 ```{r}
 #| label: AccessData
 #| echo: FALSE
@@ -43,6 +46,7 @@ dat_expression <- Biobase::exprs(GSE24504_raw) |>
 write_tsv(dat_expression, file = "../data/01_dat_expression.tsv")
 ```
 
+#### Access the Raw Microarray Data
 ```{r}
 #| label: AccessData microarray
 #| echo: FALSE

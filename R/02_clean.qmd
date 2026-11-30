@@ -3,15 +3,20 @@ title: "02_clean"
 format: html
 ---
 
+## 02 clean
+
+### Clean the Data
+#### Load Libraries
 ```{r}
-#| label: libraries
+#| label: libraries clean
 #| echo: FALSE
  
 library(tidyverse)
 ```
 
+#### Import the data 
 ```{r}
-#| label: import data to environment
+#| label: import data to environment clean
 #| echo: FALSE
 #| message: FALSE
 
@@ -19,6 +24,7 @@ library(tidyverse)
 dat_metadata <- read_tsv("../data/01_dat_metadata.tsv")
 ```
 
+#### Get metadata and clean it
 ```{r}
 #| label: clean metadata
 
@@ -35,8 +41,9 @@ dat_metadata_clean <- dat_metadata |>
          tissue = `tissue:ch1`)
 ```
 
+####  
 ```{r}
-#| label: write file
+#| label: write file clean
 
 #write file
 write_tsv(dat_metadata_clean, file = "../data/02_dat_metadata_clean.tsv")

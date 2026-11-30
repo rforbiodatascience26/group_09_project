@@ -6,7 +6,7 @@ format: html
 ## Setup and Loading Data
 
 ```{r}
-#| label: libraries and loading data
+#| label: libraries and loading data 06 analysis
 #| echo: FALSE
 
 library("tidyverse")
@@ -25,18 +25,19 @@ dat_aug <- readRDS("../data/03_dat_aug.rds")
 
 ##statistical model
 tis_stats <- dat_aug |>
-  mutate(timepoint = factor(timepoint)) |>   # 0 is the reference level
+  mutate(timepoint = factor(timepoint)) |>
   group_by(tissue, ENTREZ_ID) |>
   nest() |>
-  mutate(model = map(.x = data, 
-                     .f = ~ lm(expression ~ timepoint, 
-                               data = .x)),
-         coefs = map(.x = model, 
-                     .f = ~tidy(x = .x,
-                                conf.int = TRUE,
-                                conf.level = 0.95))) |>
+  mutate(coefs = map(data, ~ tidy(lm(expression ~ timepoint, data = .x),
+                                  conf.int = TRUE, conf.level = 0.95))) |>
+  select(-data) |>
   unnest(coefs) |>
-  dplyr::filter(term != "(Intercept)")
+  ungroup() |>
+  dplyr::filter(term != "(Intercept)") |>
+  mutate(q_value = p.adjust(p.value, method = "BH"),
+         is_sig = q_value < 0.05)
+
+
 
 ## adjust p.values
 tis_stats <- tis_stats |> 
