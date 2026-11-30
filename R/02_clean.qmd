@@ -1,7 +1,9 @@
 ## 02 clean
-___
+
+------------------------------------------------------------------------
 
 ### Clean the Data
+
 ```{r}
 #| label: libraries clean
 #| echo: FALSE
@@ -19,6 +21,9 @@ dat_metadata <- read_tsv("../data/01_dat_metadata.tsv")
 ```
 
 #### Get metadata and clean it
+
+We take only the desired columns from the metadata ansd remove the ones we don't need for further analysis, we renamed the columns to names that made more sense to us and were easier to call back in the code.
+
 ```{r}
 #| label: clean metadata
 
@@ -35,7 +40,10 @@ dat_metadata_clean <- dat_metadata |>
          tissue = `tissue:ch1`)
 ```
 
-####  Save the clean file
+#### Save the clean file
+
+We saved the clean file as a new one.
+
 ```{r}
 #| label: write file clean
 

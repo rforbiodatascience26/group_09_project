@@ -1,7 +1,10 @@
 ## 05 PCA Analysis
-___
+
+------------------------------------------------------------------------
 
 ### Make the PCA Analysis
+
+We decided to make a PCA analysis to observe how the data behaves and ensure that the biggest source of variance comes from the tissues from where the RNA was extracted, and not any other possible variable.
 
 ```{r}
 #| label: Load libraries and data
@@ -30,6 +33,9 @@ tisscolors <- get_tissue_colors()
 ```
 
 #### Make the data wide
+
+The data was made wide to be able to work with the function of prcomp
+
 ```{r}
 dat_avg_wide <- dat_avg |>  
   pivot_wider(id_cols = c(title,geo_accession, mouse, timepoint, tissue),
@@ -39,6 +45,9 @@ dat_avg_wide <- dat_avg |>
 ```
 
 #### Make the experimental matrix
+
+The data was made as a matrix since it's the necessary format
+
 ```{r}
 expr_mat <- dat_avg_wide |>
   select(-title, -geo_accession, -mouse, -timepoint, -tissue) |>
@@ -48,6 +57,9 @@ rownames(expr_mat) <- dat_avg_wide$title
 ```
 
 #### Quality check with pearson correlation distance
+
+To observe how genes cluster before the PCA analysis a dendogram was done using the pearson correlation distance, that was also used in the paper where the data was extracted. As can be observed, all genes cluster correctly according to tissues
+
 ```{r}
 sample_dist <- as.dist(1 - cor(t(expr_mat), method = "pearson"))                   
 hc <- hclust(sample_dist, method = "complete")                 
@@ -76,6 +88,7 @@ ggsave("../results/05_dendogram.png", dendogram,  width = 6, height = 4.5, dpi =
 ```
 
 #### PCA for all organs
+
 ```{r}
 pca <- prcomp(expr_mat, scale. = TRUE)
 var_tbl <- tibble(                        
@@ -114,6 +127,7 @@ ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
 ```
 
 ##### Make ggplot PCA 1 and 2
+
 ```{r}
 pca_data <- tibble(Sample=rownames(pca$x),
                        X=pca$x[,1],
@@ -137,6 +151,7 @@ ggsave("../results/05_pca_pc1_pc2.png", p_pca,  width = 6, height = 4.5, dpi = 3
 ```
 
 ##### Make ggplot PCA 3 and 4
+
 ```{r}
 pca_data34 <- data.frame(Sample=rownames(pca$x),
                        X=pca$x[,3],
@@ -160,6 +175,7 @@ ggsave("../results/05_pca_pc3_pc4.png", s_pca,  width = 6, height = 4.5, dpi = 3
 ```
 
 #### Euclidean distance analysis
+
 ```{r}
 #Centroid = the average position of a group of samples (mean of all samples' position in each PC).
 centroids <- scores |>
@@ -196,6 +212,7 @@ ggsave("../results/05_distance_over_time.png", p_dist, width = 6, height = 4.5, 
 ```
 
 #### PCA for kidney and liver
+
 ```{r}
 
 dat_lk <- dat_avg_wide |>
@@ -237,6 +254,7 @@ ggplot(data = head(var_tbl_lk, 15), aes(PC,var_per_lk)) +
 ```
 
 ##### Make liver and kidney ggplot 1 and 2
+
 ```{r}
 pca_data_lk <- tibble(Sample=rownames(pca_lk$x),
                        X_lk=pca_lk$x[,1],
@@ -266,6 +284,7 @@ ggsave("../results/05_pca_lk_pc1_pc2_p.png", p_pca_lk,  width = 6, height = 4.5,
 ```
 
 #### PCA for muscle and intestine
+
 ```{r}
 dat_mi <- dat_avg_wide |>
   filter(tissue == "muscle" | tissue == "intestine")
@@ -304,6 +323,7 @@ ggplot(data = head(var_tbl_mi, 15), aes(PC,var_per_mi)) +
 ```
 
 ##### Make muscle and intestine ggplot 1 and 2
+
 ```{r}
 pca_data_mi <- tibble(Sample=rownames(pca_mi$x),
                        X_mi=pca_mi$x[,1],

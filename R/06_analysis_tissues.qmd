@@ -10,8 +10,12 @@ ___
 library("tidyverse")
 library("broom")
 
+
 # import data from data folder
 dat_aug <- readRDS("../data/03_dat_aug.rds")
+
+source("99_proj_func.R")
+tisscolors <- get_tissue_colors()
 ```
 
 #### Analysis over time
@@ -41,11 +45,13 @@ tis_stats <- tis_stats |>
   mutate(q_value = p.adjust(p.value, method = "BH"),
          is_sig = q_value < 0.05)
 
-# histogramm
-tis_stats |> 
+# histogram
+tis_exp <- tis_stats |> 
   mutate(term = as.factor(term)) |> 
-  dplyr::filter(is_sig == TRUE) |> 
-  ggplot(mapping = aes(x = term,
+  dplyr::filter(is_sig == TRUE)
+
+
+his_exp <- ggplot(tis_exp, mapping = aes(x = term,
                        fill = tissue,
                        group = tissue)) +
   geom_bar(position = "dodge",
@@ -54,17 +60,15 @@ tis_stats |>
            width = 0.8) +
   scale_x_discrete(breaks = c("timepoint12", "timepoint24", "timepoint48", "timepoint72"),
   labels = c("12", "24", "48", "72")) +
-  scale_fill_manual(
-    values = c(
-      brain = "red2", 
-      intestine = "gold2",
-      kidney = "darkolivegreen4",
-      liver = "deepskyblue2",
-      muscle = "darkorchid2")) +
+  scale_fill_manual(values = tisscolors) +
   theme_minimal() +
   labs(
     title = "Temporal Dynamics per Tissue",
     subtitle = "Genes with significantly different expression compared to t=0 (p > 0.05)",
     x = "Fasting Duration (hours)",
     y = "Amount of differently expressed genes (vs. 0h)")
+his_exp
+
+ggsave("../results/06_gen_expression", his_exp,  width = 6, height = 4.5, dpi = 300)
+
 ```

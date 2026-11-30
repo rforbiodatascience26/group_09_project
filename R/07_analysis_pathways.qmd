@@ -11,6 +11,8 @@ ___
 library("tidyverse")
 library("broom")
 library("msigdbr")
+source("99_proj_func.R")
+tisscolors <- get_tissue_colors()
 
 # Read table from data and adjust column types
 dat_aug <- readRDS("../data/03_dat_aug.rds") |>
@@ -203,7 +205,8 @@ p_kinetics <- bind_rows(baseline_points, kinetics_df) |>
         y = "Mean Pathway log2FC (vs. 0h)",
         color = "Organ"
     ) +
-    theme_bw(base_size = 11)
+    theme_bw(base_size = 11) +
+  scale_fill_manual(values = tisscolors) +
 
 p_kinetics
 
