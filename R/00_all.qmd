@@ -4,15 +4,20 @@ format: html
 ---
 
 ```{r}
+#| echo: FALSE
+#| message: FALSE
 if (!requireNamespace("conflicted", quietly = TRUE)) {
  install.packages("conflicted")}
 
 library(conflicted)
+options(bitmapType = "cairo")
 
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
 conflicts_prefer(base::setdiff)
 ```
+
+# R for Bio Data Science Final Project
 
 {{< include 01_load.qmd >}}
 
@@ -22,6 +27,6 @@ conflicts_prefer(base::setdiff)
 
 {{< include 05_analysis_PCA.qmd >}}
 
-{{< include 06_analysis_tissues.qmd >}}
+{{<include 06_analysis_tissues}}
 
 {{< include 07_analysis_pathways.qmd >}}

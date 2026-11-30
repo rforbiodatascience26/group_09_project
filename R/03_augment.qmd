@@ -1,12 +1,7 @@
----
-title: "03_augment"
-format: html
----
+## 03 Augment
+___
 
-## Clean data
-
-### Libraries
-
+### Augment the data
 ```{r}
 #| label: packages and libraries augment
 #| echo: FALSE
@@ -35,8 +30,7 @@ dat_metadata_clean <- read_tsv("../data/02_dat_metadata_clean.tsv")
 
 ```
 
-### Update the labels of the genes
-
+#### Update the labels of the genes
 ```{r}
 #| label: updating annotations
 
@@ -106,8 +100,7 @@ genes_updated <- genes_updated |>
   )
 ```
 
-### Create new data frames
-
+#### Create new data frames
 ```{r}
 #| label: new dataframe
 
@@ -141,10 +134,10 @@ expression_entrez_id_long_metadata <- full_join(dat_metadata_clean,
                             by = "geo_accession")
 ```
 
+#### Make the Final Dataframe
 ```{r}
 #| label: join for final dataframe
-#| echo: FALSE
-#| answer: FALSE
+#| message: FALSE
 
 # create final dataframe to work with
 dat_aug <- expression_entrez_id_long_metadata |>
@@ -154,6 +147,7 @@ dat_aug <- expression_entrez_id_long_metadata |>
 
 ```
 
+#### Write the final file
 ```{r}
 #| label: write file
 

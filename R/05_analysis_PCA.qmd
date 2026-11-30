@@ -1,9 +1,13 @@
----
-title: "PCA"
-format: html
----
+## 05 PCA Analysis
+___
+
+### Make the PCA Analysis
 
 ```{r}
+#| label: Load libraries and data
+#| echo: FALSE
+#| message: FALSE
+
 if (!requireNamespace("ggdendro", quietly = TRUE)) {
   install.packages("ggdendro")}
 if (!requireNamespace("tidyverse", quietly = TRUE)) {
@@ -18,17 +22,14 @@ options(bitmapType = "cairo")
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
 
-dat_avg <- readRDS("../data/dat_aug.rds")
+dat_avg <- readRDS("../data/03_dat_aug.rds")
 
 source("99_proj_func.R")
 tisscolors <- get_tissue_colors()
 
 ```
 
-## Wrangling
-
-### Make wide
-
+#### Make the data wide
 ```{r}
 dat_avg_wide <- dat_avg |>  
   pivot_wider(id_cols = c(title,geo_accession, mouse, timepoint, tissue),
@@ -37,8 +38,7 @@ dat_avg_wide <- dat_avg |>
               ) 
 ```
 
-### Make experimental matrix
-
+#### Make the experimental matrix
 ```{r}
 expr_mat <- dat_avg_wide |>
   select(-title, -geo_accession, -mouse, -timepoint, -tissue) |>
@@ -47,8 +47,7 @@ expr_mat <- dat_avg_wide |>
 rownames(expr_mat) <- dat_avg_wide$title
 ```
 
-## Quality check pearson correlation distance
-
+#### Quality check with pearson correlation distance
 ```{r}
 sample_dist <- as.dist(1 - cor(t(expr_mat), method = "pearson"))                   
 hc <- hclust(sample_dist, method = "complete")                 
@@ -76,8 +75,7 @@ dendogram
 ggsave("../results/05_dendogram.png", dendogram,  width = 6, height = 4.5, dpi = 300)
 ```
 
-## PCA for all organs
-
+#### PCA for all organs
 ```{r}
 pca <- prcomp(expr_mat, scale. = TRUE)
 var_tbl <- tibble(                        
@@ -115,8 +113,7 @@ ggplot(data = head(var_tbl, 15), aes(PC,var_per)) +
 
 ```
 
-#### Make ggplot PCA 1 and 2
-
+##### Make ggplot PCA 1 and 2
 ```{r}
 pca_data <- tibble(Sample=rownames(pca$x),
                        X=pca$x[,1],
@@ -139,8 +136,7 @@ p_pca
 ggsave("../results/05_pca_pc1_pc2.png", p_pca,  width = 6, height = 4.5, dpi = 300)
 ```
 
-#### Make ggplot PCA 3 and 4
-
+##### Make ggplot PCA 3 and 4
 ```{r}
 pca_data34 <- data.frame(Sample=rownames(pca$x),
                        X=pca$x[,3],
@@ -163,8 +159,7 @@ s_pca
 ggsave("../results/05_pca_pc3_pc4.png", s_pca,  width = 6, height = 4.5, dpi = 300)
 ```
 
-### Euclidean distances
-
+#### Euclidean distance analysis
 ```{r}
 #Centroid = the average position of a group of samples (mean of all samples' position in each PC).
 centroids <- scores |>
@@ -180,7 +175,6 @@ dist_df <- centroids |>
   summarise(dist = sqrt(sum(shift^2)),#Euclidean distance = sqrt of summed squared shifts
             .groups = "drop") |>
   filter(timepoint > 0)                         #0h-to-0h distance is 0 
-dist_df
  
 #Plot distance over time
 p_dist <-  dist_df |>
@@ -201,8 +195,7 @@ ggsave("../results/05_distance_over_time.png", p_dist, width = 6, height = 4.5, 
 
 ```
 
-## PCA for kidney and liver
-
+#### PCA for kidney and liver
 ```{r}
 
 dat_lk <- dat_avg_wide |>
@@ -243,8 +236,7 @@ ggplot(data = head(var_tbl_lk, 15), aes(PC,var_per_lk)) +
 
 ```
 
-### Make liver and kidney ggplot 1 and 2
-
+##### Make liver and kidney ggplot 1 and 2
 ```{r}
 pca_data_lk <- tibble(Sample=rownames(pca_lk$x),
                        X_lk=pca_lk$x[,1],
@@ -273,8 +265,7 @@ ggsave("../results/05_pca_lk_pc1_pc2_p.png", p_pca_lk,  width = 6, height = 4.5,
 
 ```
 
-## PCA for muscle and intestine
-
+#### PCA for muscle and intestine
 ```{r}
 dat_mi <- dat_avg_wide |>
   filter(tissue == "muscle" | tissue == "intestine")
@@ -312,8 +303,7 @@ ggplot(data = head(var_tbl_mi, 15), aes(PC,var_per_mi)) +
   ggtitle("Scree Plot of Muscle and Intestine PCA")
 ```
 
-### Make muscle and intestine ggplot 1 and 2
-
+##### Make muscle and intestine ggplot 1 and 2
 ```{r}
 pca_data_mi <- tibble(Sample=rownames(pca_mi$x),
                        X_mi=pca_mi$x[,1],

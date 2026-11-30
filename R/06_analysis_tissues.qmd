@@ -1,9 +1,7 @@
----
-title: "06_analysis_tissues"
-format: html
----
+## 06 Gene Expression Over Time
+___
 
-## Setup and Loading Data
+### Observe gene expression over time
 
 ```{r}
 #| label: libraries and loading data 06 analysis
@@ -16,8 +14,7 @@ library("broom")
 dat_aug <- readRDS("../data/03_dat_aug.rds")
 ```
 
-## Analysis over time
-
+#### Analysis over time
 ```{r}
 #| label: analysis expression over time
 

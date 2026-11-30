@@ -1,12 +1,7 @@
----
-title: "02_clean"
-format: html
----
-
 ## 02 clean
+___
 
 ### Clean the Data
-#### Load Libraries
 ```{r}
 #| label: libraries clean
 #| echo: FALSE
@@ -14,7 +9,6 @@ format: html
 library(tidyverse)
 ```
 
-#### Import the data 
 ```{r}
 #| label: import data to environment clean
 #| echo: FALSE
@@ -41,7 +35,7 @@ dat_metadata_clean <- dat_metadata |>
          tissue = `tissue:ch1`)
 ```
 
-####  
+####  Save the clean file
 ```{r}
 #| label: write file clean
 

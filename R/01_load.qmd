@@ -1,12 +1,7 @@
----
-title: "01_load"
-format: html
----
-
 ## 01 Load 
+___
 
 ### Load Data
-#### Load Libraries
 ```{r}
 #| label: libraries
 #| message: FALSE
@@ -25,7 +20,8 @@ library(tidyverse)
 #### Access the Raw Data from GEO
 ```{r}
 #| label: AccessData
-#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
 
 #make folder data and _raw 
 dir.create("../data/_raw", recursive = TRUE)
@@ -49,7 +45,7 @@ write_tsv(dat_expression, file = "../data/01_dat_expression.tsv")
 #### Access the Raw Microarray Data
 ```{r}
 #| label: AccessData microarray
-#| echo: FALSE
+#| message: FALSE
 
 #make timeout longer
 options(timeout = 600)
