@@ -69,6 +69,6 @@ his_exp <- ggplot(tis_exp, mapping = aes(x = term,
     y = "Amount of differently expressed genes (vs. 0h)")
 his_exp
 
-ggsave("../results/06_gen_expression", his_exp,  width = 6, height = 4.5, dpi = 300)
+ggsave("../results/06_gen_expression.png", his_exp,  width = 6, height = 4.5, dpi = 300)
 
 ```
