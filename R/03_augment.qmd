@@ -114,15 +114,12 @@ genes_updated <- genes_updated |>
 expression_entrez_id <- dat_expression |> 
   as.data.frame() |> 
   tibble::rownames_to_column(var = "ID") |> 
-  full_join(genes_updated |> 
+  inner_join(genes_updated |> 
               dplyr::mutate(ID = as.character(ID)) |> 
               dplyr::select(ENTREZ_ID, 
                             ID, 
                             FLAG),
             by = "ID") |> 
-  dplyr::relocate(ENTREZ_ID, 
-                  FLAG, 
-                  .before = 1) |> 
   dplyr::filter(FLAG == "0") |> 
   dplyr::select(-ID, 
                 -FLAG)
@@ -150,7 +147,7 @@ We created the new data frame with the updated data
 
 # create final dataframe to work with
 dat_aug <- expression_entrez_id_long_metadata |>
-  filter(!is.na(ENTREZ_ID)) |>
+  dplyr::filter(!is.na(ENTREZ_ID)) |>
   group_by(title, geo_accession, source_name_ch1, mouse, timepoint, tissue, ENTREZ_ID) |>
   summarise(expression = mean(expression, na.rm = TRUE), .groups = "drop")
 
