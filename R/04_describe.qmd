@@ -1,8 +1,8 @@
----
-title: "Describe data"2
-format: html
-editor: visual
----
+## 04 describe
+
+------------------------------------------------------------------------
+
+### Describe the data
 
 ```{r}
 #| label: setup
