@@ -22,7 +22,7 @@ dat_metadata <- read_tsv("../data/01_dat_metadata.tsv")
 
 #### Get metadata and clean it
 
-We take only the desired columns from the metadata ansd remove the ones we don't need for further analysis, we renamed the columns to names that made more sense to us and were easier to call back in the code.
+We take only the desired columns from the metadata and remove the ones we don't need for further analysis; we renamed the columns to names that made more sense to us and were easier to call back in the code.
 
 ```{r}
 #| label: clean metadata

@@ -21,7 +21,7 @@ library(tidyverse)
 
 #### Access the Raw Data from GEO
 
-We used the getGeo function from GEOquery so we could extract the necessary files directly from the Gene Expression Omnibus (GEO) a public database from the National Center for Biotechnology Information (NCBI). GEO stores gene expression datasets from various scientific sources. The files extracted include the annotation, metadata and expression files.
+We used the getGeo function from GEOquery so we could extract the necessary files directly from the Gene Expression Omnibus (GEO), a public database from the National Center for Biotechnology Information (NCBI). GEO stores gene expression datasets from various scientific sources. The files extracted include the annotation, metadata and expression files.
 
 ```{r}
 #| label: AccessData
@@ -49,7 +49,7 @@ write_tsv(dat_expression, file = "../data/01_dat_expression.tsv")
 
 #### Access the Raw Microarray Data
 
-To ensure the gene expression data extracted from GEO is correct, the raw microarray data was also extracted for it's analysis and comparison with the expression data.,
+To ensure the gene expression data extracted from GEO is correct, the raw microarray data was also extracted for its analysis and comparison with the expression data.
 
 ```{r}
 #| label: AccessData microarray

@@ -34,7 +34,7 @@ dat_metadata_clean <- read_tsv("../data/02_dat_metadata_clean.tsv")
 
 #### Update the labels of the genes
 
-Since the paper where the expression data was taken was published in 2011, some of the genes had no Entrez ID since they had not yet been identified, we decided to udpate the table of genes with the newly discovered Entrez ID and update any that might have changed, in order to be able to perform a better analysis of the gene expression.
+Since the paper in which the expression data was taken was published in 2011, some of the genes had no Entrez ID since they had not yet been identified; we decided to update the table of genes with the newly discovered Entrez IDs and update any that might have changed, to be able to perform a better analysis of the gene expression.
 
 ```{r}
 #| label: updating annotations
