@@ -10,6 +10,9 @@ We decided to run a PCA analysis to observe how the data behaves and ensure that
 #| label: Load libraries and data
 #| echo: FALSE
 #| message: FALSE
+if (!requireNamespace("here", quietly = TRUE)) {
+  install.packages("here")
+}
 
 if (!requireNamespace("ggdendro", quietly = TRUE)) {
   install.packages("ggdendro")
@@ -21,6 +24,7 @@ if (!requireNamespace("conflicted", quietly = TRUE)) {
   install.packages("conflicted")
 }
 
+library(here)
 library(tidyverse)
 library(conflicted)
 library(ggdendro)
