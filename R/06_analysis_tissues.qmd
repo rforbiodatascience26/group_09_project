@@ -20,7 +20,7 @@ library("broom")
 
 
 # import data from data folder
-dat_aug <- readRDS("../data/03_dat_aug.rds")
+dat_aug <- readRDS(here("data/03_dat_aug.rds"))
 
 source("99_proj_func.R")
 tisscolors <- get_tissue_colors()
@@ -83,6 +83,6 @@ tis_exp <- ggplot(tis_exp, mapping = aes(x = term,
     y = "Amount of differently expressed genes (vs. 0h)")
 his_exp
 
-ggsave("../results/06_gen_expression.png", his_exp,  width = 6, height = 4.5, dpi = 300)
+ggsave(here("results/06_gen_expression.png"), his_exp,  width = 6, height = 4.5, dpi = 300)
 
 ```
