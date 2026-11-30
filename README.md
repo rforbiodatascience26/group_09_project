@@ -12,8 +12,8 @@ Lisa Jödicke - s261549 - LisaSophi
 
 
 ## Direct link to presentation
-xxx
-smth like this: https://raw.githack.com/r4bds/r4bds.github.io/main/lecture_lab03.html
+https://raw.githack.com/rforbiodatascience26/group_09_project/main/doc/Presentation.html 
+
 
 
 ## Data retrieval information here:
