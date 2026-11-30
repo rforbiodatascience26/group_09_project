@@ -3,11 +3,11 @@ title: "Final presentation"
 author: "Group 9"
 format: 
   revealjs:
+    slide-number: true
     embed-resources: true
     theme: moon
     transition: fade
     logo: "Resources/rat-dance.gif"
-    slide-number: true
 editor: visual
 ---
 
@@ -176,6 +176,17 @@ expression_entrez_id <- dat_expression |>
 ```
 :::
 :::::
+
+## Chuy 1
+
+chuy1
+
+
+## Chuy 1
+
+chuy2
+
+
 
 ## Results: PCA
 #### Fasting reshapes gene expression in most organs, but the brain changes least
@@ -392,9 +403,6 @@ expression_entrez_id <- dat_expression |>
 </style>
 ```
 
-## Major findings
-
-Summary of the important things found
 
 ## Conclusion
 
