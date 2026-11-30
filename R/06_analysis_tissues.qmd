@@ -26,7 +26,7 @@ library(broom)
 # import data from data folder
 dat_aug <- readRDS(here("data/03_dat_aug.rds"))
 
-source("99_proj_func.R")
+source(here("R/99_proj_func.R"))
 tisscolors <- get_tissue_colors()
 ```
 
@@ -69,7 +69,7 @@ tis_exp <- tis_stats |>
   dplyr::filter(is_sig == TRUE)
 
 
-tis_exp <- ggplot(tis_exp, mapping = aes(x = term,
+his_exp <- ggplot(tis_exp, mapping = aes(x = term,
                        fill = tissue,
                        group = tissue)) +
   geom_bar(position = "dodge",
