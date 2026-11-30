@@ -1,7 +1,9 @@
 ## 03 Augment
-___
+
+------------------------------------------------------------------------
 
 ### Augment the data
+
 ```{r}
 #| label: packages and libraries augment
 #| echo: FALSE
@@ -31,6 +33,9 @@ dat_metadata_clean <- read_tsv("../data/02_dat_metadata_clean.tsv")
 ```
 
 #### Update the labels of the genes
+
+Since the paper in which the expression data was taken was published in 2011, some of the genes had no Entrez ID since they had not yet been identified; we decided to update the table of genes with the newly discovered Entrez IDs and update any that might have changed, to be able to perform a better analysis of the gene expression.
+
 ```{r}
 #| label: updating annotations
 
@@ -101,6 +106,7 @@ genes_updated <- genes_updated |>
 ```
 
 #### Create new data frames
+
 ```{r}
 #| label: new dataframe
 
@@ -108,15 +114,12 @@ genes_updated <- genes_updated |>
 expression_entrez_id <- dat_expression |> 
   as.data.frame() |> 
   tibble::rownames_to_column(var = "ID") |> 
-  full_join(genes_updated |> 
+  inner_join(genes_updated |> 
               dplyr::mutate(ID = as.character(ID)) |> 
               dplyr::select(ENTREZ_ID, 
                             ID, 
                             FLAG),
             by = "ID") |> 
-  dplyr::relocate(ENTREZ_ID, 
-                  FLAG, 
-                  .before = 1) |> 
   dplyr::filter(FLAG == "0") |> 
   dplyr::select(-ID, 
                 -FLAG)
@@ -135,19 +138,23 @@ expression_entrez_id_long_metadata <- full_join(dat_metadata_clean,
 ```
 
 #### Make the Final Dataframe
+
+We created the new data frame with the updated data
+
 ```{r}
 #| label: join for final dataframe
 #| message: FALSE
 
 # create final dataframe to work with
 dat_aug <- expression_entrez_id_long_metadata |>
-  filter(!is.na(ENTREZ_ID)) |>
+  dplyr::filter(!is.na(ENTREZ_ID)) |>
   group_by(title, geo_accession, source_name_ch1, mouse, timepoint, tissue, ENTREZ_ID) |>
   summarise(expression = mean(expression, na.rm = TRUE), .groups = "drop")
 
 ```
 
 #### Write the final file
+
 ```{r}
 #| label: write file
 
