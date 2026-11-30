@@ -7,6 +7,7 @@ format:
     theme: moon
     transition: fade
     logo: "Resources/rat-dance.gif"
+    slide-number: true
 editor: visual
 ---
 
@@ -46,7 +47,7 @@ The dataset contains the gene expression profile of:
 :::::::
 :::::::::
 
-## Database
+## Methods: Database
 
 ::::: columns
 ::: {.column width="35%"}
@@ -85,13 +86,13 @@ write_tsv(dat_expression, file = "../data/dat_expression.tsv")
 :::
 :::::
 
-## Methods: Tidying of data workflow
+## Methods: Data workflow overview
 
 <!-- Change to the final version of the diagram -->
 
 ![](Resources/Diagram_v1.png){fig-align="center" width="60%" style="border: 2px solid #557ac9; border-radius: 100px;"}
 
-## Methods
+## Methods: Data workflow example
 
 ```{=html}
 <style>
@@ -176,7 +177,8 @@ expression_entrez_id <- dat_expression |>
 :::
 :::::
 
-## Fasting reshapes gene expression in most organs, but the brain changes least
+## Results: PCA
+#### Fasting reshapes gene expression in most organs, but the brain changes least
 
 ::::: columns
 ::: {.column width="50%"}
@@ -192,7 +194,7 @@ expression_entrez_id <- dat_expression |>
 :::
 :::::
 
-## Tissue analysis
+## Results: Tissue analysis
 
 ```{=html}
 <style>
@@ -248,7 +250,7 @@ expression_entrez_id <- dat_expression |>
 ```
 
 :::::::::: columns
-:::: {.column .tissue-left width="58%"}
+:::: {.column .tissue-left width="74%"}
 ::: tissue-plot-card
 ![](../results/06_gen_expression.png){fig-align="center"}
 :::
@@ -257,7 +259,7 @@ expression_entrez_id <- dat_expression |>
 - Brain changes the least and the latest
 ::::
 
-::::::: {.column width="42%"}
+::::::: {.column width="26%"}
 :::::: step-stack
 ::: step-box
 [Step 1]{.step-label}
@@ -297,8 +299,8 @@ expression_entrez_id <- dat_expression |>
 - Intestinal fatty acid up regulation
 ::::
 
-::::::::: {.column .right-col width="50%"}
-:::::: step-banner
+:::: {.column .right-col width="50%"}
+::: step-banner
 ::: step-box
 <small>Step 1</small><br> <strong>log2FC</strong><br> <small>vs. 0h</small>
 :::
@@ -314,24 +316,16 @@ expression_entrez_id <- dat_expression |>
 ::: step-box
 <small>Step 3</small><br> <strong>t.test</strong><br> <small>+ BH FDR \< 0.05</small>
 :::
-::::::
+:::
 
 ::: plot-card
 ![](../results/07_pathways_kinetics.png){fig-align="center" width="95%"}
 :::
 
-::: bullet-card
-<ul>
-
-<li>Sharp drop in muscle</li>
-
-<li>General trend (drop-rebound-decline)</li>
-
-<li>Early fatty acid metabolism rise</li>
-
-</ul>
-:::
-:::::::::
+- Sharp drop in muscle
+- General trend (drop–rebound–decline)
+- Early fatty acid metabolism rise
+::::
 ::::::::::::
 
 ```{=html}
@@ -404,8 +398,10 @@ Summary of the important things found
 
 ## Conclusion
 
-Brief conclusion, detailing what was found from the dataset and our knowledge of R
-
+- Tissue-specific response: Muscle is the most affected, brain is least.
+- Pathway shifts: Immune, cell cycle, and cholesterol downregulation. Intestine upregulates lipid metabolism. 
+- Reproducible findings: Our results successfully replicate the main conclusions of the original 2011 study (Hakvoort et al.).
+- Course workflow: Built a collaborative, fully reproducible tidyverse pipeline. Data wrangling, modeling and visualisation skills applied.
 ```{=html}
 
 <style>
